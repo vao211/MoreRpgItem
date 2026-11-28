@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "vao.morerpgitem.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"EntityRelationsFriendlyFireMixin",
+		"LivingEntityCombatDamageMixin",
+		"LivingEntityFriendlyFireMixin",
+		"MobEntityCommandDespawnMixin",
+		"MobEntityStunMixin",
+		"MobEntityTargetAccessor",
+		"PlayerEntityCritMixin",
+		"PlayerEntityFriendlyFireMixin",
+		"ServerPlayerEntityFriendlyFireMixin",
+		"SpellTriggersRelicMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

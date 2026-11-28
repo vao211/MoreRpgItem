@@ -1,0 +1,70 @@
+{
+  "school": "spell_power:generic",
+  "secondary_archetype": "ANY",
+  "range": 0.0,
+  "tier": 4,
+  "tooltip": {
+    "show_header": false,
+    "show_range": false,
+    "name": {
+      "show_in_compact": false,
+      "show_in_details": false
+    },
+    "description": {
+      "color": "dark_green"
+    }
+  },
+  "active": {},
+  "release": {
+    "animation": {
+      "id": "spell_engine:dual_handed_weapon_charge"
+    },
+    "visuals": {
+      "particles": [
+        {
+          "id": "spell_engine:magic_star",
+          "appearance": {
+            "color": 1724710911,
+            "motion": "ASCEND"
+          },
+          "batch": {
+            "count": 14.0,
+            "shape": "CIRCLE",
+            "anchor": "ENTITY",
+            "min_speed": 0.2,
+            "max_speed": 0.45
+          }
+        }
+      ]
+    },
+    "sound": {
+      "id": "spell_engine:generic_arcane_release"
+    }
+  },
+  "target": {
+    "type": "NONE"
+  },
+  "deliver": {
+    "type": "CUSTOM",
+    "custom": {
+      "handler": "morerpgitem:moon_stone_of_witcher_trance"
+    }
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "morerpgitem:witcher_moon_trance",
+          "duration": 8.0,
+          "show_particles": true
+        }
+      }
+    }
+  ],
+  "cost": {
+    "cooldown": {
+      "duration": 30.0
+    }
+  }
+}

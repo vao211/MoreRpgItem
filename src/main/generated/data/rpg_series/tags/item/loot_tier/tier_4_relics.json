@@ -1,0 +1,72 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:frost_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:flame_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:arcana_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:earth_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:water_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:air_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:holy_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:heart_of_courage",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:heart_of_warrior",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:heart_of_berserker",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:medal_of_war_archer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:ocular_of_deadeye",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:tundra_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:musical_note_of_bard",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:certificate_of_force_master",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:moon_stone_of_witcher",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:poison_of_rogue",
+      "required": false
+    }
+  ]
+}

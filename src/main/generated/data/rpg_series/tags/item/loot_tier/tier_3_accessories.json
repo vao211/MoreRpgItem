@@ -1,0 +1,52 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:banner_of_command",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:shadow_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:wooden_back_shield",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:banner_of_war",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:war_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:thief_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:rage_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:crystalline_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:verdant_bracer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:brawler_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:giants_belt",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:quicksilver_belt",
+      "required": false
+    }
+  ]
+}

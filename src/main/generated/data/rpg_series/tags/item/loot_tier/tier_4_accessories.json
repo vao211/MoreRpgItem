@@ -1,0 +1,44 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:glove_of_archer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:magician_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:zephyr_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:shield_of_the_lost",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:demonic_mask",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:flower_widget",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:iceborn_gauntlet",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:gaunbow_companion",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:mage_armguard",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:eternity_belt",
+      "required": false
+    }
+  ]
+}

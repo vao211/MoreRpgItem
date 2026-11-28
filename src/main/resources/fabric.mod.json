@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "morerpgitem",
+	"version": "${version}",
+	"name": "More RPG Items",
+	"description": "Adds custom Relics, Weapons, Rings, and RPG equipment integrated with RPG Series.",
+	"authors": [
+		"Vao"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "All-Rights-Reserved",
+	"icon": "assets/morerpgitem/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"vao.morerpgitem.MoreRpgItem"
+		],
+		"client": [
+			"vao.morerpgitem.client.MoreRpgItemClient"
+		],
+		"fabric-datagen": [
+			"vao.morerpgitem.client.MoreRpgItemDataGenerator"
+		]
+	},
+	"mixins": [
+		"morerpgitem.mixins.json",
+		{
+			"config": "morerpgitem.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.16.14",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"trinkets": ">=3.10.0",
+		"spell_engine": ">=1.10.9",
+		"spell_power": ">=1.6.0",
+		"mrpg_lib": ">=2.8.2",
+		"extraspellattributes": ">=2.1.0"
+	},
+	"suggests": {
+		"dungeon_difficulty": ">=3.9.2"
+	}
+}

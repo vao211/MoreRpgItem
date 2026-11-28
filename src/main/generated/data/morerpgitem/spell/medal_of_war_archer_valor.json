@@ -1,0 +1,72 @@
+{
+  "school": "spell_power:generic",
+  "secondary_archetype": "ANY",
+  "range": 0.0,
+  "tier": 4,
+  "tooltip": {
+    "show_header": false,
+    "show_range": false,
+    "name": {
+      "show_in_compact": false,
+      "show_in_details": false
+    },
+    "description": {
+      "color": "dark_green"
+    }
+  },
+  "active": {},
+  "release": {
+    "animation": {
+      "id": "spell_engine:dual_handed_weapon_charge"
+    },
+    "visuals": {
+      "particles": [
+        {
+          "id": "spell_engine:magic_heal",
+          "appearance": {
+            "color": 4294954239,
+            "motion": "ASCEND"
+          },
+          "batch": {
+            "count": 12.0,
+            "shape": "PIPE",
+            "anchor": "ENTITY",
+            "vertical_origin": 0.1,
+            "min_speed": 0.18,
+            "max_speed": 0.35,
+            "width_factor": 1.2
+          }
+        }
+      ]
+    },
+    "sound": {
+      "id": "spell_engine:generic_healing_release"
+    }
+  },
+  "target": {
+    "type": "NONE"
+  },
+  "deliver": {
+    "type": "CUSTOM",
+    "custom": {
+      "handler": "morerpgitem:medal_of_war_archer_valor"
+    }
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "morerpgitem:war_archer_valor",
+          "duration": 8.0,
+          "show_particles": true
+        }
+      }
+    }
+  ],
+  "cost": {
+    "cooldown": {
+      "duration": 30.0
+    }
+  }
+}

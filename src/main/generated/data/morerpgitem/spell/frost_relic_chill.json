@@ -1,0 +1,113 @@
+{
+  "school": "spell_power:frost",
+  "secondary_archetype": "ANY",
+  "range": 0.0,
+  "tier": 4,
+  "tooltip": {
+    "show_header": false,
+    "show_range": false,
+    "name": {
+      "show_in_compact": false,
+      "show_in_details": false
+    },
+    "description": {
+      "color": "dark_green"
+    }
+  },
+  "active": {},
+  "release": {
+    "animation": {
+      "id": "spell_engine:dual_handed_weapon_charge"
+    },
+    "visuals": {
+      "particles": [
+        {
+          "id": "spell_engine:magic_frost",
+          "appearance": {
+            "color": 1724710911,
+            "motion": "DECELERATE"
+          },
+          "batch": {
+            "count": 80.0,
+            "shape": "CIRCLE",
+            "anchor": "ENTITY",
+            "vertical_origin": 0.1,
+            "min_speed": 0.75,
+            "max_speed": 1.15
+          }
+        },
+        {
+          "id": "spell_engine:snowflake",
+          "appearance": {},
+          "batch": {
+            "count": 55.0,
+            "shape": "CIRCLE",
+            "anchor": "ENTITY",
+            "min_speed": 0.55,
+            "max_speed": 0.95
+          }
+        }
+      ]
+    },
+    "sound": {
+      "id": "mrpg_lib:frost_crackle"
+    }
+  },
+  "target": {
+    "type": "NONE"
+  },
+  "deliver": {
+    "type": "CUSTOM",
+    "custom": {
+      "handler": "morerpgitem:frost_box_8x8x2"
+    }
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "morerpgitem:frost_relic_slow",
+          "duration": 5.0,
+          "show_particles": true
+        }
+      },
+      "visuals": {
+        "particles": [
+          {
+            "id": "spell_engine:frost_shard",
+            "appearance": {},
+            "batch": {
+              "count": 20.0,
+              "shape": "SPHERE",
+              "anchor": "ENTITY",
+              "min_speed": 0.45,
+              "max_speed": 0.75
+            }
+          },
+          {
+            "id": "spell_engine:snowflake",
+            "appearance": {},
+            "batch": {
+              "count": 12.0,
+              "shape": "PIPE",
+              "anchor": "ENTITY",
+              "vertical_origin": 0.1,
+              "min_speed": 0.15,
+              "max_speed": 0.25,
+              "width_factor": 1.5
+            }
+          }
+        ]
+      },
+      "sound": {
+        "id": "spell_engine:generic_frost_impact"
+      }
+    }
+  ],
+  "cost": {
+    "cooldown": {
+      "duration": 30.0
+    }
+  }
+}

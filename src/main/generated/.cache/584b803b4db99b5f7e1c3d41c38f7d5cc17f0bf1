@@ -1,0 +1,13 @@
+// 1.21.1	2026-11-28T15:25:14.5713726	More RPG Items/Tags for minecraft:item
+0f5ad42be5d7f1c739c72afd26f5fb62f59adc0b data\morerpgitem\tags\item\belts.json
+ec8f487db2d3e26a030ba5d217e2ec8264050ba7 data\rpg_series\tags\item\loot_theme\generic.json
+1fe116c11cc928bdd1780f67ff3a0759fd0500e2 data\rpg_series\tags\item\loot_tier\tier_4_relics.json
+6fef35852cf972703fd0a2856ef00dbf717cb118 data\rpg_series\tags\item\loot_tier\tier_5_accessories.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\morerpgitem\tags\item\rings.json
+6fef35852cf972703fd0a2856ef00dbf717cb118 data\morerpgitem\tags\item\hats.json
+6212fec07bc9e0261977774afe8340176f9927b1 data\rpg_series\tags\item\loot_tier\tier_3_accessories.json
+5dac0a591f4b3383d9d7d22982937c6a751c5eba data\morerpgitem\tags\item\gloves.json
+1fe116c11cc928bdd1780f67ff3a0759fd0500e2 data\morerpgitem\tags\item\relics.json
+40863a6f9427488b421fa8ea1933a3e23cfac308 data\morerpgitem\tags\item\backs.json
+6eb10ffc230653680246a5a1ef2ba144c57119bc data\rpg_series\tags\item\loot_tier\tier_4_accessories.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\morerpgitem\tags\item\necklaces.json

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "morerpgitem:item/certificate_of_force_master"
+  }
+}

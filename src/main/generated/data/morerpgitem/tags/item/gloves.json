@@ -1,0 +1,40 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:war_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:thief_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:rage_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:crystalline_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:verdant_bracer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:brawler_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:iceborn_gauntlet",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:gaunbow_companion",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:mage_armguard",
+      "required": false
+    }
+  ]
+}

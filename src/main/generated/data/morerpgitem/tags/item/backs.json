@@ -1,0 +1,44 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:glove_of_archer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:banner_of_command",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:shadow_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:magician_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:zephyr_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:wooden_back_shield",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:shield_of_the_lost",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:banner_of_war",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:demonic_mask",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:flower_widget",
+      "required": false
+    }
+  ]
+}

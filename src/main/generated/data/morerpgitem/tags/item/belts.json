@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:giants_belt",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:quicksilver_belt",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:eternity_belt",
+      "required": false
+    }
+  ]
+}

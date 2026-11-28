@@ -1,0 +1,55 @@
+{
+  "school": "spell_power:generic",
+  "secondary_archetype": "ANY",
+  "range": 0.0,
+  "tier": 3,
+  "tooltip": {
+    "show_header": false,
+    "show_range": false,
+    "name": {
+      "show_in_compact": false,
+      "show_in_details": false
+    },
+    "description": {
+      "color": "dark_green"
+    }
+  },
+  "active": {},
+  "release": {
+    "animation": {
+      "id": "spell_engine:one_handed_area_release"
+    },
+    "visuals": {
+      "particles": [
+        {
+          "id": "spell_engine:smoke_medium",
+          "appearance": {},
+          "batch": {
+            "count": 16.0,
+            "shape": "SPHERE",
+            "anchor": "ENTITY",
+            "min_speed": 0.15,
+            "max_speed": 0.3
+          }
+        }
+      ]
+    },
+    "sound": {
+      "id": "mrpg_lib:stealth_vanish"
+    }
+  },
+  "target": {
+    "type": "NONE"
+  },
+  "deliver": {
+    "type": "CUSTOM",
+    "custom": {
+      "handler": "morerpgitem:shadow_cloak_recall"
+    }
+  },
+  "cost": {
+    "cooldown": {
+      "duration": 40.0
+    }
+  }
+}

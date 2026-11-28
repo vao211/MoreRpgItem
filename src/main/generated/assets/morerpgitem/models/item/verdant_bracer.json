@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "morerpgitem:item/verdant_bracer"
+  }
+}

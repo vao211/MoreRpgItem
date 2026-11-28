@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:grand_magician_crown",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:hubris",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:diadem_of_song",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:diadem_of_guardian",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:fiend_hunter_headband",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:spectre_cowl",
+      "required": false
+    }
+  ]
+}

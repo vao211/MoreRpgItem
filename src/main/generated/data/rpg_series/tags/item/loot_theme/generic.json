@@ -1,0 +1,184 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:frost_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:flame_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:arcana_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:earth_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:water_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:air_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:holy_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:heart_of_courage",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:heart_of_warrior",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:heart_of_berserker",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:medal_of_war_archer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:ocular_of_deadeye",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:tundra_relic",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:musical_note_of_bard",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:certificate_of_force_master",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:moon_stone_of_witcher",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:poison_of_rogue",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:glove_of_archer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:banner_of_command",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:shadow_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:magician_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:zephyr_cloak",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:wooden_back_shield",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:shield_of_the_lost",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:banner_of_war",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:demonic_mask",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:flower_widget",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:war_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:thief_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:rage_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:crystalline_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:verdant_bracer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:brawler_glove",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:iceborn_gauntlet",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:gaunbow_companion",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:mage_armguard",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:grand_magician_crown",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:hubris",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:diadem_of_song",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:diadem_of_guardian",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:fiend_hunter_headband",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:spectre_cowl",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:giants_belt",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:quicksilver_belt",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:eternity_belt",
+      "required": false
+    }
+  ]
+}

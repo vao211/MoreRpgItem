@@ -1,0 +1,150 @@
+{
+  "school": "spell_power:arcane",
+  "secondary_archetype": "ANY",
+  "range": 0.0,
+  "tier": 4,
+  "tooltip": {
+    "show_header": false,
+    "show_range": false,
+    "name": {
+      "show_in_compact": false,
+      "show_in_details": false
+    },
+    "description": {
+      "color": "dark_green"
+    }
+  },
+  "active": {},
+  "release": {
+    "animation": {
+      "id": "spell_engine:dual_handed_weapon_charge"
+    },
+    "visuals": {
+      "particles": [
+        {
+          "id": "spell_engine:magic_arcane",
+          "appearance": {
+            "color": 4284940287,
+            "motion": "DECELERATE"
+          },
+          "batch": {
+            "count": 65.0,
+            "shape": "CIRCLE",
+            "anchor": "ENTITY",
+            "vertical_origin": 0.1,
+            "min_speed": 0.65,
+            "max_speed": 1.05
+          }
+        },
+        {
+          "id": "spell_engine:magic_spell",
+          "appearance": {
+            "color": 4284940287,
+            "motion": "ASCEND"
+          },
+          "batch": {
+            "count": 30.0,
+            "shape": "SPHERE",
+            "anchor": "ENTITY",
+            "min_speed": 0.25,
+            "max_speed": 0.45
+          }
+        }
+      ]
+    },
+    "sound": {
+      "id": "spell_engine:generic_arcane_release"
+    }
+  },
+  "target": {
+    "type": "NONE"
+  },
+  "deliver": {
+    "type": "CUSTOM",
+    "custom": {
+      "handler": "morerpgitem:arcana_nearest_targets"
+    }
+  },
+  "impacts": [
+    {
+      "school": "spell_power:arcane",
+      "action": {
+        "type": "DAMAGE",
+        "damage": {
+          "knockback": 0.0
+        }
+      },
+      "visuals": {
+        "particles": [
+          {
+            "id": "spell_engine:magic_arcane",
+            "appearance": {
+              "color": 4284940287,
+              "motion": "BURST"
+            },
+            "batch": {
+              "count": 28.0,
+              "shape": "SPHERE",
+              "anchor": "ENTITY",
+              "min_speed": 0.45,
+              "max_speed": 0.8
+            }
+          },
+          {
+            "id": "spell_engine:magic_stripe",
+            "appearance": {
+              "color": 4284940287,
+              "motion": "ASCEND"
+            },
+            "batch": {
+              "count": 16.0,
+              "shape": "PIPE",
+              "anchor": "ENTITY",
+              "vertical_origin": 0.1,
+              "min_speed": 0.15,
+              "max_speed": 0.3,
+              "width_factor": 1.4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "morerpgitem:stun",
+          "duration": 2.0,
+          "show_particles": true
+        }
+      },
+      "visuals": {
+        "particles": [
+          {
+            "id": "spell_engine:magic_star",
+            "appearance": {
+              "color": 4294928127,
+              "motion": "DECELERATE"
+            },
+            "batch": {
+              "count": 14.0,
+              "shape": "CIRCLE",
+              "anchor": "ENTITY",
+              "vertical_origin": 1.0,
+              "min_speed": 0.18,
+              "max_speed": 0.3
+            }
+          }
+        ]
+      },
+      "sound": {
+        "id": "spell_engine:stun_generic"
+      }
+    }
+  ],
+  "cost": {
+    "cooldown": {
+      "duration": 30.0
+    }
+  }
+}
