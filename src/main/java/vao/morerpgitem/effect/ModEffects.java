@@ -7,11 +7,20 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ShieldItem;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.EntityTypeTags;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.UseAction;
 import net.spell_engine.api.effect.ActionImpairing;
@@ -20,16 +29,21 @@ import net.spell_engine.api.effect.EntityActionsAllowed;
 import net.spell_engine.api.effect.Synchronized;
 import net.spell_engine.api.entity.SpellEngineAttributes;
 import net.spell_engine.api.tags.SpellEngineEntityTags;
+import net.spell_engine.internals.casting.SpellCaster;
+import net.spell_engine.internals.cost.SpellCooldownManager;
 import net.spell_engine.internals.target.EntityRelations;
 import net.spell_engine.internals.target.SpellTarget;
 import net.spell_engine.rpg_series.config.AttributeModifier;
 import net.spell_engine.rpg_series.config.ConfigFile;
 import net.spell_engine.rpg_series.config.EffectConfig;
+import net.spell_power.api.SpellDamageSource;
+import net.spell_power.api.SpellPower;
 import net.spell_power.api.SpellPowerMechanics;
 import net.spell_power.api.SpellSchool;
 import net.spell_power.api.SpellSchools;
 import org.jetbrains.annotations.Nullable;
 import vao.morerpgitem.MoreRpgItem;
+import vao.morerpgitem.mixin.SpellCooldownManagerAccessor;
 import vao.morerpgitem.spell.ModSpells;
 
 import java.util.ArrayList;
@@ -62,6 +76,7 @@ public class ModEffects {
 	public static final String WITCHER_ADRENALINE_MODIFIER_ATTR = "witcher_rpg:adrenaline_modifier";
 	public static final String ESA_FORTITUDE_ATTR = "extraspellattributes:fortitude";
 	public static final String ESA_SUPPRESSION_RATING_ATTR = "extraspellattributes:suppression_rating";
+	public static final String ESA_RECOUP_ATTR = "extraspellattributes:recoup";
 
 	public static final float FROST_RELIC_SLOW_AMOUNT = -0.80F;
 
@@ -1052,7 +1067,320 @@ public class ModEffects {
 			"Tăng 20% lượng hồi phục nhận vào."
 	);
 
+	/**
+	 * Longinus Glaive stacking armor-reduction debuff ({@code morerpgitem:shatter}).
+	 * Reduces target Armor by 6% per stack (up to 5 stacks = -30%).
+	 */
+	public static final Effects.Entry LONGINUS_SHATTER = add(
+			new Effects.Entry(
+					MoreRpgItem.id("shatter"),
+					"Shatter",
+					"Reduces Armor by 6% per stack.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0x62C8FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ARMOR.getIdAsString(),
+									-0.06F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+							)
+					))
+			),
+			"Phá Vỡ",
+			"Giảm 6% Giáp mỗi tầng."
+	);
+
+	/**
+	 * The Dinister on-hit proc mitigation buff ({@code morerpgitem:dinister_dispel}).
+	 * Reduces incoming damage taken by 20%.
+	 */
+	public static final Effects.Entry DINISTER_DISPEL = add(
+			new Effects.Entry(
+					MoreRpgItem.id("dinister_dispel"),
+					"Dispel Ward",
+					"Reduces incoming damage taken by 20%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x4DA6FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellEngineAttributes.DAMAGE_TAKEN.id.toString(),
+									-0.20F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Hộ Thể Hóa Giải",
+			"Giảm 20% sát thương nhận vào."
+	);
+
+	/**
+	 * Clave Santi critical-hit movement speed buff ({@code morerpgitem:gift_of_the_swift}).
+	 * Increases movement speed by 20%.
+	 */
+	public static final Effects.Entry CLAVE_SANTI_SWIFT = add(
+			new Effects.Entry(
+					MoreRpgItem.id("gift_of_the_swift"),
+					"Gift of the Swift",
+					"Increases movement speed by 20%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xFFE066),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_MOVEMENT_SPEED.getIdAsString(),
+									0.20F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Tốc Hành Thánh Ân",
+			"Tăng 20% tốc độ di chuyển."
+	);
+
+	/**
+	 * Frost Hammer on-hit slow debuff ({@code morerpgitem:frost_hammer_chill}).
+	 */
+	public static final Effects.Entry FROST_HAMMER_CHILL = add(
+			new Effects.Entry(
+					MoreRpgItem.id("frost_hammer_chill"),
+					"Frostbite",
+					"Reduces Movement Speed by 20%.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0x62D8FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_MOVEMENT_SPEED.getIdAsString(),
+									-0.20F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Hàn Băng Tê Cóng",
+			"Giảm 20% tốc độ di chuyển."
+	);
+
+	/**
+	 * Frost Hammer on-hit mobility buff ({@code morerpgitem:frost_hammer_stride}).
+	 */
+	public static final Effects.Entry FROST_HAMMER_STRIDE = add(
+			new Effects.Entry(
+					MoreRpgItem.id("frost_hammer_stride"),
+					"Glacial Stride",
+					"Increases Movement Speed by 10%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x99EEFF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_MOVEMENT_SPEED.getIdAsString(),
+									0.10F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Băng Bộ",
+			"Tăng 10% tốc độ di chuyển."
+	);
+
+	/**
+	 * HullBreaker nearby ally aura ({@code morerpgitem:hullbreaker_aura}).
+	 */
+	public static final Effects.Entry HULLBREAKER_AURA = add(
+			new Effects.Entry(
+					MoreRpgItem.id("hullbreaker_aura"),
+					"Boarding Bulwark",
+					"Increases Armor by 2 and Armor Toughness by 2.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xD49A4A),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ARMOR.getIdAsString(),
+									2.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							),
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ARMOR_TOUGHNESS.getIdAsString(),
+									2.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)
+					))
+			),
+			"Pháo Đài Tiên Phong",
+			"Tăng 2 Giáp và 2 Độ Cứng Giáp."
+	);
+
+	/**
+	 * Eclipse Rising Moon temporary shield indicator ({@code morerpgitem:rising_moon}).
+	 * Tracks the 5s golden Absorption shield granted every 3rd normal attack.
+	 */
+	public static final Effects.Entry ECLIPSE_RISING_MOON = add(
+			new Effects.Entry(
+					MoreRpgItem.id("rising_moon"),
+					"Rising Moon",
+					"Protected by golden Absorption hearts from Eclipse.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xFF9F43)
+			),
+			"Trăng Khuyết Hộ Thể",
+			"Nhận khiên tim vàng từ thanh đại kiếm Eclipse."
+	);
+
+	/**
+	 * Night Harvester bonus reach buff ({@code morerpgitem:night_harvester_reach}).
+	 */
+	public static final Effects.Entry NIGHT_HARVESTER_REACH = add(
+			new Effects.Entry(
+					MoreRpgItem.id("night_harvester_reach"),
+					"Shadow Reach",
+					"Increases Attack Range by 1.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x3EF0C5),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE.getIdAsString(),
+									1.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)
+					))
+			),
+			"Thu Hoạch Bóng Đêm",
+			"Tăng 1 tầm đánh."
+	);
+
+	/**
+	 * Stripe Breaker post-block surge buff ({@code morerpgitem:stripe_breaker_rush}).
+	 */
+	public static final Effects.Entry STRIPE_BREAKER_RUSH = add(
+			new Effects.Entry(
+					MoreRpgItem.id("stripe_breaker_rush"),
+					"Halting Rush",
+					"Increases Movement Speed by 50%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x62E6FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_MOVEMENT_SPEED.getIdAsString(),
+									0.50F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Chấn Xung Bứt Tốc",
+			"Tăng 50% tốc độ di chuyển."
+	);
+
+	/**
+	 * Gnoll Cleaver stacking Rage Power buff ({@code morerpgitem:gnoll_cleaver_frenzy}).
+	 */
+	public static final Effects.Entry GNOLL_CLEAVER_FRENZY = add(
+			new Effects.Entry(
+					MoreRpgItem.id("gnoll_cleaver_frenzy"),
+					"Gnoll Fury",
+					"Increases Rage Power by 1% per stack.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xFF7B2E),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									MRPGCEntityAttributes.RAGE_MODIFIER.getIdAsString(),
+									0.01F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Cuồng Nộ Linh Cẩu",
+			"Tăng 1% Rage Power mỗi tầng."
+	);
+
+	/**
+	 * Hyoga Edge enemy movement slow ({@code morerpgitem:hyoga_edge_chill}).
+	 */
+	public static final Effects.Entry HYOGA_EDGE_CHILL = add(
+			new Effects.Entry(
+					MoreRpgItem.id("hyoga_edge_chill"),
+					"Glacial Freeze",
+					"Reduces Movement Speed by 15%.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0x5CE1FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_MOVEMENT_SPEED.getIdAsString(),
+									-0.15F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Băng Hồn Trì Trệ",
+			"Giảm 15% tốc độ di chuyển."
+	);
+
+	/**
+	 * Hyoga Edge stacking attack speed buff ({@code morerpgitem:hyoga_edge_frenzy}).
+	 */
+	public static final Effects.Entry HYOGA_EDGE_FRENZY = add(
+			new Effects.Entry(
+					MoreRpgItem.id("hyoga_edge_frenzy"),
+					"Glacial Tempo",
+					"Increases Attack Speed by 0.05 per stack.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x8CF2FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ATTACK_SPEED.getIdAsString(),
+									0.05F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)
+					))
+			),
+			"Nhịp Băng Gia Tốc",
+			"Tăng 0.05 tốc độ đánh mỗi tầng."
+	);
+
+	/**
+	 * Devil Handshake stacking Attack Speed & Movement Speed buff ({@code morerpgitem:devil_handshake_frenzy}).
+	 */
+	public static final Effects.Entry DEVIL_HANDSHAKE_FRENZY = add(
+			new Effects.Entry(
+					MoreRpgItem.id("devil_handshake_frenzy"),
+					"Hellish Tempo",
+					"Increases Attack Speed by 5% and Movement Speed by 5% per stack.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xD93B2B),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ATTACK_SPEED.getIdAsString(),
+									0.05F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							),
+							new AttributeModifier(
+									EntityAttributes.GENERIC_MOVEMENT_SPEED.getIdAsString(),
+									0.05F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Giao Ước Cuồng Nhiệt",
+			"Tăng 5% tốc độ đánh và 5% tốc độ di chuyển mỗi tầng."
+	);
+
+	private record VanillaCritContext(UUID targetUuid, long worldTime) {
+	}
+
+	private record ActiveEclipseShield(long expireTick, float bonusAbsorption) {
+	}
+
 	private static final Map<UUID, Long> GAUNBOW_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> FAFNIR_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LONGINUS_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> DINISTER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> CURSE_OF_DEATH_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> FROST_HAMMER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> ECLIPSE_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SUNDERED_SKY_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> NIGHT_HARVESTER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> CLEAVE_SPLASH_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GALLANT_RAPIER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> DISCIPLINED_RAPIER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GORE_DRINKER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> STRIPE_BREAKER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> HULLBREAKER_HIT_COUNTS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> ECLIPSE_HIT_COUNTS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> DISCIPLINED_RAPIER_HIT_COUNTS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> GNOLL_CLEAVER_HIT_COUNTS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> BLACK_HOLE_GAUNTLET_HIT_COUNTS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GNOLL_CLEAVER_LAST_HIT_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, ActiveEclipseShield> ECLIPSE_ACTIVE_SHIELDS = new ConcurrentHashMap<>();
+	private static final java.util.Set<UUID> HULLBREAKER_SLAM_IN_PROGRESS = ConcurrentHashMap.newKeySet();
+	private static final java.util.Set<UUID> WEAPON_SPLASH_IN_PROGRESS = ConcurrentHashMap.newKeySet();
+	private static final Map<UUID, VanillaCritContext> PENDING_VANILLA_MELEE_CRITS = new ConcurrentHashMap<>();
+	private static final Identifier ECLIPSE_MAX_ABSORPTION_MODIFIER_ID = MoreRpgItem.id("eclipse_rising_moon_absorption");
+	private static final Identifier PHANTOM_DANCER_CRIT_MODIFIER_ID = MoreRpgItem.id("phantom_dancer_crit_chance");
+	private static final Identifier PHANTOM_DANCER_EVASION_MODIFIER_ID = MoreRpgItem.id("phantom_dancer_evasion_chance");
+	private static final Identifier UMBRAL_GLAIVE_AD_MODIFIER_ID = MoreRpgItem.id("umbral_glaive_darkness_attack_damage");
 	private static final Identifier MAGE_ARMGUARD_ARMOR_MODIFIER_ID = MoreRpgItem.id("mage_armguard_armor");
 	private static final Identifier DIADEM_OF_GUARDIAN_SPEED_MODIFIER_ID = MoreRpgItem.id("diadem_of_guardian_speed");
 	private static final Identifier DIADEM_OF_GUARDIAN_KB_MODIFIER_ID = MoreRpgItem.id("diadem_of_guardian_knockback_resistance");
@@ -1224,6 +1552,1103 @@ public class ModEffects {
 		if (existing == null || existing.operation() != operation || Math.abs(existing.value() - value) > 1e-4) {
 			instance.removeModifier(modifierId);
 			instance.addTemporaryModifier(new EntityAttributeModifier(modifierId, value, operation));
+		}
+	}
+
+	/**
+	 * Returns bonus damage equal to a configured fraction of the target's current health
+	 * when attacking with Fafnir Red Sword off internal cooldown.
+	 */
+	public static float getFafnirRedSwordBonusDamage(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return 0.0F;
+		}
+		var fafnirItem = vao.morerpgitem.item.ModEquipment.FAFNIR_RED_SWORD.item();
+		if (fafnirItem == null || !attacker.getMainHandStack().isOf(fafnirItem)) {
+			return 0.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = FAFNIR_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 0.0F;
+		}
+		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.fafnir_red_sword_current_health_damage_ratio);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.fafnir_red_sword_cooldown_seconds);
+		float bonusDamage = (float) Math.max(0.0, target.getHealth() * ratio);
+		if (bonusDamage <= 0.0F) {
+			return 0.0F;
+		}
+		if (cooldownSeconds > 0.0) {
+			FAFNIR_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+		return bonusDamage;
+	}
+
+	/**
+	 * Applies or stacks {@link #LONGINUS_SHATTER} (-6% Armor per stack, up to 5 stacks) when hitting with Longinus Glaive or Black Cleaver.
+	 */
+	public static void tryApplyLonginusShatter(LivingEntity attacker, LivingEntity target) {
+		if (LONGINUS_SHATTER.entry == null
+				|| attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !target.isAlive()
+				|| !isHarmfulEffectAllowed(attacker, target)) {
+			return;
+		}
+		var glaiveItem = vao.morerpgitem.item.ModEquipment.LONGINUS_GLAIVE.item();
+		var blackCleaverItem = vao.morerpgitem.item.ModEquipment.BLACK_CLEAVER.item();
+		var stack = attacker.getMainHandStack();
+		if ((glaiveItem == null || !stack.isOf(glaiveItem))
+				&& (blackCleaverItem == null || !stack.isOf(blackCleaverItem))) {
+			return;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = LONGINUS_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return;
+		}
+		float durationSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.longinus_glaive_shatter_duration_seconds);
+		int maxStacks = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.longinus_glaive_shatter_max_stacks);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.longinus_glaive_shatter_cooldown_seconds);
+		if (durationSeconds <= 0.0F) {
+			return;
+		}
+
+		var existing = target.getStatusEffect(LONGINUS_SHATTER.entry);
+		int nextAmplifier = existing != null ? Math.min(maxStacks - 1, existing.getAmplifier() + 1) : 0;
+		int durationTicks = Math.max(1, Math.round(durationSeconds * 20.0F));
+		if (target.addStatusEffect(new StatusEffectInstance(LONGINUS_SHATTER.entry, durationTicks, nextAmplifier, false, true, true), attacker)) {
+			if (cooldownSeconds > 0.0) {
+				LONGINUS_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+			}
+		}
+	}
+
+	/**
+	 * Rolls The Dinister's 20% Dispel proc on direct attacks, granting 20% damage reduction for 5s (20s cooldown).
+	 */
+	public static void tryTriggerDinisterDispel(LivingEntity attacker) {
+		if (DINISTER_DISPEL.entry == null || attacker.getWorld().isClient() || !attacker.isAlive()) {
+			return;
+		}
+		var dinisterItem = vao.morerpgitem.item.ModEquipment.THE_DINISTER.item();
+		if (dinisterItem == null || !attacker.getMainHandStack().isOf(dinisterItem)) {
+			return;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = DINISTER_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return;
+		}
+		double procChance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.the_dinister_dispel_proc_chance, 0.0, 1.0);
+		if (procChance <= 0.0 || attacker.getRandom().nextDouble() >= procChance) {
+			return;
+		}
+		float durationSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.the_dinister_dispel_duration_seconds);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.the_dinister_dispel_cooldown_seconds);
+		if (applyBeneficialEffect(DINISTER_DISPEL, attacker, attacker, durationSeconds) && cooldownSeconds > 0.0) {
+			DINISTER_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+	}
+
+	/**
+	 * Returns effective target Armor after applying Rank Breaker's flat Armor Break penetration.
+	 */
+	public static float getAdjustedArmorAfterPenetration(
+			net.minecraft.entity.damage.DamageSource source,
+			LivingEntity target,
+			float armor
+	) {
+		if (armor <= 0.0F || !source.isDirect()) {
+			return armor;
+		}
+		if (!(source.getAttacker() instanceof LivingEntity attacker) || attacker == target) {
+			return armor;
+		}
+		var rankBreakerItem = vao.morerpgitem.item.ModEquipment.RANK_BREAKER.item();
+		if (rankBreakerItem == null || !attacker.getMainHandStack().isOf(rankBreakerItem)) {
+			return armor;
+		}
+		float penetration = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.rank_breaker_armor_penetration);
+		return Math.max(0.0F, armor - penetration);
+	}
+
+	/**
+	 * Records a vanilla melee critical hit right before {@code target.damage(...)} executes during {@code PlayerEntity.attack}.
+	 */
+	public static void recordVanillaMeleeCrit(PlayerEntity player, Entity target) {
+		if (player.getWorld().isClient() || target == null) {
+			return;
+		}
+		PENDING_VANILLA_MELEE_CRITS.put(
+				player.getUuid(),
+				new VanillaCritContext(target.getUuid(), player.getWorld().getTime())
+		);
+	}
+
+	/**
+	 * Checks and consumes a pending vanilla melee critical hit recorded on the same server tick for {@code target}.
+	 */
+	public static boolean consumeVanillaMeleeCrit(LivingEntity attacker, LivingEntity target) {
+		var ctx = PENDING_VANILLA_MELEE_CRITS.remove(attacker.getUuid());
+		if (ctx == null) {
+			return false;
+		}
+		return ctx.worldTime() == attacker.getWorld().getTime() && ctx.targetUuid().equals(target.getUuid());
+	}
+
+	/**
+	 * Checks whether {@code entity} holds the given weapon item in either main hand or offhand.
+	 */
+	public static boolean isHoldingWeapon(LivingEntity entity, @Nullable net.minecraft.item.Item weaponItem) {
+		if (weaponItem == null) {
+			return false;
+		}
+		return entity.getMainHandStack().isOf(weaponItem) || entity.getOffHandStack().isOf(weaponItem);
+	}
+
+	/**
+	 * Grants Clave Santi's {@link #CLAVE_SANTI_SWIFT} (+20% Movement Speed for 2s) when landing a critical hit.
+	 */
+	public static void tryTriggerClaveSantiSwift(LivingEntity attacker) {
+		if (CLAVE_SANTI_SWIFT.entry == null || attacker.getWorld().isClient() || !attacker.isAlive()) {
+			return;
+		}
+		var claveSantiItem = vao.morerpgitem.item.ModEquipment.CLAVE_SANTI.item();
+		if (claveSantiItem == null || !attacker.getMainHandStack().isOf(claveSantiItem)) {
+			return;
+		}
+		float durationSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.clave_santi_swift_duration_seconds);
+		applyBeneficialEffect(CLAVE_SANTI_SWIFT, attacker, attacker, durationSeconds);
+	}
+
+	/**
+	 * Inflicts Curse of Death's {@link #INCINERATE} (Tróc Nã) for 5s with no cooldown when skill/spell damage lands.
+	 */
+	public static void tryApplyCurseOfDeathIncinerate(LivingEntity attacker, LivingEntity target) {
+		if (INCINERATE.entry == null
+				|| attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !target.isAlive()
+				|| attacker == target
+				|| !isHarmfulEffectAllowed(attacker, target)) {
+			return;
+		}
+		var curseItem = vao.morerpgitem.item.ModEquipment.CURSE_OF_DEATH.item();
+		if (!isHoldingWeapon(attacker, curseItem)) {
+			return;
+		}
+		float durationSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.curse_of_death_soul_prison_duration_seconds);
+		applyHarmfulEffect(INCINERATE, target, attacker, durationSeconds);
+	}
+
+	/**
+	 * Returns the damage multiplier (e.g. {@code 1.20F} for +20% Critical Damage) when landing a critical normal attack
+	 * with Curse of Death against a target afflicted with {@link #INCINERATE}, respecting an 8s internal cooldown.
+	 */
+	public static float getCurseOfDeathCritMultiplier(LivingEntity attacker, LivingEntity target) {
+		if (INCINERATE.entry == null
+				|| attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !target.isAlive()
+				|| !target.hasStatusEffect(INCINERATE.entry)) {
+			return 1.0F;
+		}
+		var curseItem = vao.morerpgitem.item.ModEquipment.CURSE_OF_DEATH.item();
+		if (!isHoldingWeapon(attacker, curseItem)) {
+			return 1.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = CURSE_OF_DEATH_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 1.0F;
+		}
+		float bonusCritDamage = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.curse_of_death_bonus_crit_damage);
+		if (bonusCritDamage <= 0.0F) {
+			return 1.0F;
+		}
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.curse_of_death_cooldown_seconds);
+		if (cooldownSeconds > 0.0) {
+			CURSE_OF_DEATH_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+		return 1.0F + bonusCritDamage;
+	}
+
+	/**
+	 * Returns Frost Hammer's bonus normal-attack damage (+20% of attacker's Attack Damage) when off 6.5s cooldown.
+	 */
+	public static float getFrostHammerBonusDamage(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return 0.0F;
+		}
+		var frostHammerItem = vao.morerpgitem.item.ModEquipment.FROST_HAMMER.item();
+		if (frostHammerItem == null || !attacker.getMainHandStack().isOf(frostHammerItem)) {
+			return 0.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = FROST_HAMMER_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 0.0F;
+		}
+		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.frost_hammer_bonus_attack_damage_ratio);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.frost_hammer_bonus_damage_cooldown_seconds);
+		float bonusDamage = (float) Math.max(0.0, attacker.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * ratio);
+		if (bonusDamage <= 0.0F) {
+			return 0.0F;
+		}
+		if (cooldownSeconds > 0.0) {
+			FROST_HAMMER_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+		return bonusDamage;
+	}
+
+	/**
+	 * Applies Frost Hammer's on-hit effects (-20% target speed for 2s and +10% attacker speed for 2s).
+	 */
+	public static void tryApplyFrostHammerOnHit(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return;
+		}
+		var frostHammerItem = vao.morerpgitem.item.ModEquipment.FROST_HAMMER.item();
+		if (frostHammerItem == null || !attacker.getMainHandStack().isOf(frostHammerItem)) {
+			return;
+		}
+		float slowSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.frost_hammer_slow_duration_seconds);
+		float speedSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.frost_hammer_speed_duration_seconds);
+		applyHarmfulEffect(FROST_HAMMER_CHILL, target, attacker, slowSeconds);
+		applyBeneficialEffect(FROST_HAMMER_STRIDE, attacker, attacker, speedSeconds);
+	}
+
+	/**
+	 * Grants {@link #HULLBREAKER_AURA} (+2 Armor, +2 Armor Toughness) to nearby allies within 5x5 blocks (excluding the wielder).
+	 */
+	public static void updateHullbreakerAura(LivingEntity wearer) {
+		if (HULLBREAKER_AURA.entry == null || wearer.getWorld().isClient() || !wearer.isAlive()) {
+			return;
+		}
+		double radiusXZ = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_aura_horizontal_radius);
+		double radiusY = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_aura_vertical_radius);
+		double durationSeconds = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_aura_duration_seconds);
+		int durationTicks = Math.max(20, (int) Math.round(durationSeconds * 20.0));
+		for (LivingEntity ally : ModSpells.collectHelpfulTargets(wearer.getWorld(), wearer, radiusXZ, radiusY)) {
+			if (ally != wearer) {
+				ally.addStatusEffect(new StatusEffectInstance(HULLBREAKER_AURA.entry, durationTicks, 0, true, false, true), wearer);
+			}
+		}
+	}
+
+	/**
+	 * Returns true while HullBreaker's secondary 3x3 shockwave damage is executing so it doesn't recursively count as a melee hit.
+	 */
+	public static boolean isHullbreakerSlamInProgress(LivingEntity attacker) {
+		return HULLBREAKER_SLAM_IN_PROGRESS.contains(attacker.getUuid());
+	}
+
+	/**
+	 * Advances HullBreaker's hit counter on direct attacks; on every 5th hit, returns the +20% Max HP bonus damage for
+	 * the primary target, launches enemies within a 3x3 area around the target ~4 blocks upward, and damages secondary enemies.
+	 */
+	public static float processHullbreakerDirectHit(LivingEntity attacker, LivingEntity primaryTarget) {
+		if (attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !primaryTarget.isAlive()
+				|| HULLBREAKER_SLAM_IN_PROGRESS.contains(attacker.getUuid())) {
+			return 0.0F;
+		}
+		var hullbreakerItem = vao.morerpgitem.item.ModEquipment.HULLBREAKER.item();
+		if (hullbreakerItem == null || !attacker.getMainHandStack().isOf(hullbreakerItem)) {
+			return 0.0F;
+		}
+		int interval = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_slam_hit_interval);
+		int nextCount = HULLBREAKER_HIT_COUNTS.getOrDefault(attacker.getUuid(), 0) + 1;
+		if (nextCount < interval) {
+			HULLBREAKER_HIT_COUNTS.put(attacker.getUuid(), nextCount);
+			return 0.0F;
+		}
+		HULLBREAKER_HIT_COUNTS.put(attacker.getUuid(), 0);
+
+		double radiusXZ = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_slam_horizontal_radius);
+		double radiusY = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_slam_vertical_radius);
+		double launchVelocity = Math.max(0.1, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_slam_launch_velocity);
+		double maxHpRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.hullbreaker_slam_max_health_damage_ratio);
+		float bonusDamage = (float) Math.max(0.0, attacker.getMaxHealth() * maxHpRatio);
+
+		var world = attacker.getWorld();
+		var slamBox = net.minecraft.util.math.Box.of(primaryTarget.getPos(), radiusXZ * 2.0, radiusY * 2.0, radiusXZ * 2.0)
+				.offset(0.0, primaryTarget.getHeight() * 0.5, 0.0);
+		java.util.Set<LivingEntity> areaTargets = new java.util.LinkedHashSet<>();
+		areaTargets.add(primaryTarget);
+		for (Entity raw : world.getOtherEntities(attacker, slamBox, entity -> !entity.isSpectator())) {
+			Entity resolved = net.spell_engine.compat.MultipartEntityCompat.coalesce(raw);
+			if (resolved instanceof LivingEntity living
+					&& living.isAlive()
+					&& EntityRelations.actionAllowed(SpellTarget.FocusMode.AREA, SpellTarget.Intent.HARMFUL, attacker, living)) {
+				areaTargets.add(living);
+			}
+		}
+
+		HULLBREAKER_SLAM_IN_PROGRESS.add(attacker.getUuid());
+		try {
+			var damageSource = attacker instanceof PlayerEntity player
+					? world.getDamageSources().playerAttack(player)
+					: world.getDamageSources().mobAttack(attacker);
+			for (LivingEntity victim : areaTargets) {
+				var vel = victim.getVelocity();
+				victim.setVelocity(vel.x, Math.max(vel.y, launchVelocity), vel.z);
+				victim.fallDistance = 0.0F;
+				victim.velocityModified = true;
+				if (victim instanceof net.minecraft.server.network.ServerPlayerEntity serverVictim) {
+					serverVictim.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket(serverVictim));
+				}
+				if (victim != primaryTarget && bonusDamage > 0.0F) {
+					victim.damage(damageSource, bonusDamage);
+				}
+			}
+		} finally {
+			HULLBREAKER_SLAM_IN_PROGRESS.remove(attacker.getUuid());
+		}
+
+		return bonusDamage;
+	}
+
+	/**
+	 * Advances Eclipse's normal-attack counter when off 20s cooldown; on every 3rd normal hit, returns +20% Attack Damage
+	 * and grants golden Absorption hearts equal to 10% of the attacker's Attack Damage for 5s.
+	 */
+	public static float processEclipseNormalHit(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return 0.0F;
+		}
+		var eclipseItem = vao.morerpgitem.item.ModEquipment.ECLIPSE.item();
+		if (eclipseItem == null || !attacker.getMainHandStack().isOf(eclipseItem)) {
+			return 0.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = ECLIPSE_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 0.0F;
+		}
+		int interval = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.eclipse_hit_interval);
+		int nextCount = ECLIPSE_HIT_COUNTS.getOrDefault(attacker.getUuid(), 0) + 1;
+		if (nextCount < interval) {
+			ECLIPSE_HIT_COUNTS.put(attacker.getUuid(), nextCount);
+			return 0.0F;
+		}
+		ECLIPSE_HIT_COUNTS.put(attacker.getUuid(), 0);
+
+		double attackDamage = Math.max(0.0, attacker.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE));
+		double bonusDamageRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.eclipse_bonus_attack_damage_ratio);
+		double shieldRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.eclipse_absorption_attack_damage_ratio);
+		double durationSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.eclipse_absorption_duration_seconds);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.eclipse_cooldown_seconds);
+
+		float bonusDamage = (float) (attackDamage * bonusDamageRatio);
+		float shieldAmount = (float) (attackDamage * shieldRatio);
+
+		clearEclipseShield(attacker);
+		if (shieldAmount > 0.0F && durationSeconds > 0.0) {
+			setTemporaryAttributeModifier(
+					attacker,
+					EntityAttributes.GENERIC_MAX_ABSORPTION,
+					ECLIPSE_MAX_ABSORPTION_MODIFIER_ID,
+					shieldAmount,
+					EntityAttributeModifier.Operation.ADD_VALUE,
+					true
+			);
+			attacker.setAbsorptionAmount(Math.min(attacker.getMaxAbsorption(), attacker.getAbsorptionAmount() + shieldAmount));
+			int durationTicks = Math.max(1, (int) Math.round(durationSeconds * 20.0));
+			if (ECLIPSE_RISING_MOON.entry != null) {
+				attacker.addStatusEffect(new StatusEffectInstance(ECLIPSE_RISING_MOON.entry, durationTicks, 0, false, false, true), attacker);
+			}
+			ECLIPSE_ACTIVE_SHIELDS.put(attacker.getUuid(), new ActiveEclipseShield(now + durationTicks, shieldAmount));
+		}
+		if (cooldownSeconds > 0.0) {
+			ECLIPSE_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+		return bonusDamage;
+	}
+
+	private static void clearEclipseShield(LivingEntity entity) {
+		ActiveEclipseShield previous = ECLIPSE_ACTIVE_SHIELDS.remove(entity.getUuid());
+		if (previous != null) {
+			entity.setAbsorptionAmount(Math.max(0.0F, entity.getAbsorptionAmount() - previous.bonusAbsorption()));
+		}
+		setTemporaryAttributeModifier(
+				entity,
+				EntityAttributes.GENERIC_MAX_ABSORPTION,
+				ECLIPSE_MAX_ABSORPTION_MODIFIER_ID,
+				0.0,
+				EntityAttributeModifier.Operation.ADD_VALUE,
+				false
+		);
+		entity.setAbsorptionAmount(Math.min(entity.getAbsorptionAmount(), entity.getMaxAbsorption()));
+	}
+
+	/**
+	 * Returns true if {@code entity} is currently wielding Phantom Dancer and should pass through other entities.
+	 */
+	public static boolean hasPhantomDancerPhasing(LivingEntity entity) {
+		if (!entity.isAlive() || entity.isSpectator()) {
+			return false;
+		}
+		var daggerItem = vao.morerpgitem.item.ModEquipment.PHANTOM_DANCER.item();
+		return isHoldingWeapon(entity, daggerItem);
+	}
+
+	/**
+	 * Updates Phantom Dancer's dynamic Critical Chance and Evasion Chance modifiers equal to 4% per Attack Speed.
+	 */
+	public static void updatePhantomDancerModifiers(LivingEntity entity, boolean held) {
+		if (entity.getWorld().isClient()) {
+			return;
+		}
+		boolean active = held && entity.isAlive();
+		double bonus = active
+				? Math.round(
+						Math.max(0.0, entity.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED))
+								* Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.phantom_dancer_speed_to_crit_evasion_multiplier)
+								* 10000.0
+				) / 10000.0
+				: 0.0;
+		if (SpellEngineAttributes.EVASION_CHANCE.entry != null) {
+			setTemporaryAttributeModifier(
+					entity,
+					SpellEngineAttributes.EVASION_CHANCE.entry,
+					PHANTOM_DANCER_EVASION_MODIFIER_ID,
+					bonus,
+					EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+					active && bonus > 0.0
+			);
+		}
+		Registries.ATTRIBUTE.getEntry(Identifier.of(CRITICAL_STRIKE_CHANCE_ATTR)).ifPresent(attrEntry ->
+				setTemporaryAttributeModifier(
+						entity,
+						attrEntry,
+						PHANTOM_DANCER_CRIT_MODIFIER_ID,
+						bonus,
+						EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+						active && bonus > 0.0
+				)
+		);
+	}
+
+	/**
+	 * Attempts to trigger Sundered Sky's guaranteed Critical Strike and 20% missing-health heal (4s cooldown).
+	 * Returns {@code 1.5F} when forcing a critical hit on an un-critted strike, or {@code 1.0F} otherwise.
+	 */
+	public static float tryTriggerSunderedSky(
+			LivingEntity attacker,
+			LivingEntity target,
+			net.minecraft.entity.damage.DamageSource source,
+			boolean alreadyCrit
+	) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return 1.0F;
+		}
+		var sunderedItem = vao.morerpgitem.item.ModEquipment.SUNDERED_SKY.item();
+		if (sunderedItem == null || !attacker.getMainHandStack().isOf(sunderedItem)) {
+			return 1.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = SUNDERED_SKY_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 1.0F;
+		}
+
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.sundered_sky_cooldown_seconds);
+		double healRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.sundered_sky_missing_health_heal_ratio);
+		if (cooldownSeconds > 0.0) {
+			SUNDERED_SKY_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+
+		float missingHealth = Math.max(0.0F, attacker.getMaxHealth() - attacker.getHealth());
+		if (missingHealth > 0.0F && healRatio > 0.0) {
+			attacker.heal((float) (missingHealth * healRatio));
+		}
+
+		if (attacker.getWorld() instanceof ServerWorld serverWorld) {
+			serverWorld.spawnParticles(
+					ParticleTypes.CRIT,
+					target.getX(),
+					target.getBodyY(0.6),
+					target.getZ(),
+					14,
+					0.35,
+					0.35,
+					0.35,
+					0.12
+			);
+			serverWorld.playSound(
+					null,
+					target.getX(),
+					target.getY(),
+					target.getZ(),
+					SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,
+					SoundCategory.PLAYERS,
+					1.0F,
+					1.0F
+			);
+		}
+		if (!alreadyCrit) {
+			net.spell_engine.compat.CriticalStrikeCompat.setCriticalStrike.accept(source, 1.5F);
+			return 1.5F;
+		}
+		return 1.0F;
+	}
+
+	/**
+	 * Returns true when the entity is in darkness (night / dimensionless skylight) or sheltered from the open sky.
+	 */
+	public static boolean isUmbraActive(LivingEntity entity) {
+		var world = entity.getWorld();
+		var eyePos = net.minecraft.util.math.BlockPos.ofFloored(entity.getX(), entity.getEyeY(), entity.getZ());
+		return !world.getDimension().hasSkyLight() || world.isNight() || !world.isSkyVisible(eyePos);
+	}
+
+	/**
+	 * Updates Umbral Glaive's +10% Attack Damage bonus when wielded in darkness or under shelter.
+	 */
+	public static void updateUmbralGlaiveModifiers(LivingEntity entity, boolean held) {
+		if (entity.getWorld().isClient()) {
+			return;
+		}
+		boolean active = held && entity.isAlive() && isUmbraActive(entity);
+		double bonus = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.umbral_glaive_darkness_attack_damage_bonus);
+		setTemporaryAttributeModifier(
+				entity,
+				EntityAttributes.GENERIC_ATTACK_DAMAGE,
+				UMBRAL_GLAIVE_AD_MODIFIER_ID,
+				bonus,
+				EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+				active && bonus > 0.0
+		);
+	}
+
+	/**
+	 * Returns the damage multiplier against Undead mobs while wielding Umbral Glaive in darkness or under shelter.
+	 */
+	public static float getUmbralGlaiveUndeadMultiplier(LivingEntity attacker, LivingEntity target) {
+		var glaiveItem = vao.morerpgitem.item.ModEquipment.UMBRAL_GLAIVE.item();
+		if (glaiveItem == null
+				|| !attacker.getMainHandStack().isOf(glaiveItem)
+				|| !target.getType().isIn(EntityTypeTags.UNDEAD)
+				|| !isUmbraActive(attacker)) {
+			return 1.0F;
+		}
+		float bonus = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.umbral_glaive_undead_damage_bonus);
+		return 1.0F + bonus;
+	}
+
+	/**
+	 * Returns true while a secondary 1-block or 2-block weapon AoE splash is executing to prevent recursive triggers.
+	 */
+	public static boolean isWeaponSplashInProgress(LivingEntity attacker) {
+		return WEAPON_SPLASH_IN_PROGRESS.contains(attacker.getUuid());
+	}
+
+	/**
+	 * Executes enemies at or below 10% Max Health (capped at 200 max execute damage) when struck by Death Sickle's Swipe skill.
+	 */
+	public static float tryApplyDeathSickleExecute(LivingEntity attacker, LivingEntity target, float incomingDamage) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive() || target.isInvulnerable()) {
+			return incomingDamage;
+		}
+		var deathSickleItem = vao.morerpgitem.item.ModEquipment.DEATH_SICKLE.item();
+		if (deathSickleItem == null || !attacker.getMainHandStack().isOf(deathSickleItem)) {
+			return incomingDamage;
+		}
+		float maxHealth = target.getMaxHealth();
+		if (maxHealth <= 0.0F) {
+			return incomingDamage;
+		}
+		double thresholdRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.death_sickle_execute_max_health_ratio);
+		float maxExecuteDamage = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.death_sickle_execute_max_damage);
+		float threshold = (float) (maxHealth * thresholdRatio);
+		float remainingAfterHit = Math.max(0.0F, target.getHealth() - incomingDamage);
+		if (target.getHealth() <= threshold || remainingAfterHit <= threshold) {
+			if (attacker.getWorld() instanceof ServerWorld serverWorld) {
+				serverWorld.spawnParticles(
+						ParticleTypes.SWEEP_ATTACK,
+						target.getX(),
+						target.getBodyY(0.5),
+						target.getZ(),
+						3, 0.2, 0.2, 0.2, 0.0
+				);
+				serverWorld.playSound(null, target.getX(), target.getY(), target.getZ(),
+						SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 0.9F, 0.85F);
+			}
+			float executeDamage = target.getHealth() + target.getAbsorptionAmount() + 10.0F;
+			if (maxExecuteDamage > 0.0F) {
+				executeDamage = Math.min(maxExecuteDamage, executeDamage);
+			}
+			return Math.max(incomingDamage, executeDamage);
+		}
+		return incomingDamage;
+	}
+
+	/**
+	 * Immediately reduces all active Spell Engine spell/skill cooldowns by 10% when killing a mob with Essence Reaver.
+	 */
+	public static void onMobKilledWithEssenceReaver(LivingEntity killer, LivingEntity killed) {
+		if (killer.getWorld().isClient() || !killer.isAlive() || !(killed instanceof MobEntity)) {
+			return;
+		}
+		var essenceReaverItem = vao.morerpgitem.item.ModEquipment.ESSENCE_REAVER.item();
+		if (!isHoldingWeapon(killer, essenceReaverItem) || !(killer instanceof SpellCaster.Player spellCaster)) {
+			return;
+		}
+		double ratio = Math.max(0.0, Math.min(1.0, MoreRpgItem.TWEAKS_CONFIG.value.essence_reaver_cooldown_reduction_ratio));
+		if (ratio <= 0.0) {
+			return;
+		}
+		SpellCooldownManager cooldownManager = spellCaster.getCooldownManager();
+		var accessor = (SpellCooldownManagerAccessor) cooldownManager;
+		int currentTick = accessor.morerpgitem$getTick();
+		boolean changed = false;
+		for (Map.Entry<Identifier, SpellCooldownManager.Entry> entry : accessor.morerpgitem$getEntries().entrySet()) {
+			SpellCooldownManager.Entry current = entry.getValue();
+			if (current != null && current.endTick() > currentTick) {
+				int remaining = current.endTick() - currentTick;
+				int reduction = Math.max(1, (int) Math.round(remaining * ratio));
+				int newEndTick = currentTick + Math.max(0, remaining - reduction);
+				entry.setValue(new SpellCooldownManager.Entry(current.startTick(), newEndTick));
+				changed = true;
+			}
+		}
+		if (changed) {
+			cooldownManager.pushSync();
+		}
+	}
+
+	/**
+	 * Stuns an already-Incinerated target for 1s and grants +1 Attack Range for 4s (8s CD), then applies Incinerate for 4s.
+	 */
+	public static void handleNightHarvesterHit(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !target.isAlive()
+				|| WEAPON_SPLASH_IN_PROGRESS.contains(attacker.getUuid())) {
+			return;
+		}
+		var nightHarvesterItem = vao.morerpgitem.item.ModEquipment.NIGHT_HARVESTER.item();
+		if (nightHarvesterItem == null || !attacker.getMainHandStack().isOf(nightHarvesterItem)) {
+			return;
+		}
+		boolean alreadyMarked = INCINERATE.entry != null && target.hasStatusEffect(INCINERATE.entry);
+		if (alreadyMarked) {
+			long now = attacker.getWorld().getTime();
+			long readyAt = NIGHT_HARVESTER_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			if (now >= readyAt) {
+				float stunSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.night_harvester_stun_duration_seconds);
+				float reachSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.night_harvester_reach_duration_seconds);
+				double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.night_harvester_cooldown_seconds);
+				applyStun(target, attacker, stunSeconds, 0);
+				applyBeneficialEffect(NIGHT_HARVESTER_REACH, attacker, attacker, reachSeconds);
+				if (cooldownSeconds > 0.0) {
+					NIGHT_HARVESTER_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+				}
+			}
+		}
+		float incinerateSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.night_harvester_incinerate_duration_seconds);
+		applyHarmfulEffect(INCINERATE, target, attacker, incinerateSeconds);
+	}
+
+	/**
+	 * Shared helper that deals bonus splash damage to enemies within {@code radius} blocks of {@code primaryTarget}
+	 * (and returns the bonus damage to add to the primary target) on an internal cooldown.
+	 */
+	private static float triggerTargetSplash1Block(
+			LivingEntity attacker,
+			LivingEntity primaryTarget,
+			double radius,
+			float splashDamage,
+			Map<UUID, Long> cooldownMap,
+			double cooldownSeconds) {
+		if (attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !primaryTarget.isAlive()
+				|| splashDamage <= 0.0F
+				|| WEAPON_SPLASH_IN_PROGRESS.contains(attacker.getUuid())) {
+			return 0.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = cooldownMap.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 0.0F;
+		}
+		if (cooldownSeconds > 0.0) {
+			cooldownMap.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+
+		var world = attacker.getWorld();
+		var box = primaryTarget.getBoundingBox().expand(radius);
+		java.util.Set<LivingEntity> secondaryTargets = new java.util.LinkedHashSet<>();
+		for (Entity raw : world.getOtherEntities(attacker, box, entity -> !entity.isSpectator())) {
+			Entity resolved = net.spell_engine.compat.MultipartEntityCompat.coalesce(raw);
+			if (resolved instanceof LivingEntity living
+					&& living != primaryTarget
+					&& living.isAlive()
+					&& EntityRelations.actionAllowed(SpellTarget.FocusMode.AREA, SpellTarget.Intent.HARMFUL, attacker, living)) {
+				secondaryTargets.add(living);
+			}
+		}
+
+		if (!secondaryTargets.isEmpty()) {
+			WEAPON_SPLASH_IN_PROGRESS.add(attacker.getUuid());
+			try {
+				DamageSource damageSource = attacker instanceof PlayerEntity player
+						? world.getDamageSources().playerAttack(player)
+						: world.getDamageSources().mobAttack(attacker);
+				for (LivingEntity victim : secondaryTargets) {
+					victim.damage(damageSource, splashDamage);
+				}
+			} finally {
+				WEAPON_SPLASH_IN_PROGRESS.remove(attacker.getUuid());
+			}
+		}
+
+		if (world instanceof ServerWorld serverWorld) {
+			serverWorld.spawnParticles(
+					ParticleTypes.SWEEP_ATTACK,
+					primaryTarget.getX(),
+					primaryTarget.getBodyY(0.5),
+					primaryTarget.getZ(),
+					1, 0.1, 0.1, 0.1, 0.0
+			);
+		}
+		return splashDamage;
+	}
+
+	/**
+	 * Deals Tiamat / Ravenous Hydra's 30% Attack Damage cleave to all enemies within 1 block of the target (including primary target), 2s CD.
+	 */
+	public static float processTiamatOrHydraSplash(LivingEntity attacker, LivingEntity primaryTarget) {
+		var tiamatItem = vao.morerpgitem.item.ModEquipment.TIAMAT.item();
+		var hydraItem = vao.morerpgitem.item.ModEquipment.RAVENOUS_HYDRA.item();
+		var mainHand = attacker.getMainHandStack();
+		boolean holdingCleave = (tiamatItem != null && mainHand.isOf(tiamatItem))
+				|| (hydraItem != null && mainHand.isOf(hydraItem));
+		if (!holdingCleave) {
+			return 0.0F;
+		}
+		double radius = Math.max(0.25, MoreRpgItem.TWEAKS_CONFIG.value.cleave_splash_radius_blocks);
+		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.cleave_splash_attack_damage_ratio);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.cleave_splash_cooldown_seconds);
+		float splashDamage = (float) Math.max(0.0, attacker.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * ratio);
+		return triggerTargetSplash1Block(attacker, primaryTarget, radius, splashDamage, CLEAVE_SPLASH_COOLDOWN_UNTIL, cooldownSeconds);
+	}
+
+	/**
+	 * Deals Gore Drinker's 30% Armor splash to all enemies within 1 block of the target (including primary target), 2s CD.
+	 */
+	public static float processGoreDrinkerSplash(LivingEntity attacker, LivingEntity primaryTarget) {
+		var goreDrinkerItem = vao.morerpgitem.item.ModEquipment.GORE_DRINKER.item();
+		if (goreDrinkerItem == null || !attacker.getMainHandStack().isOf(goreDrinkerItem)) {
+			return 0.0F;
+		}
+		double radius = Math.max(0.25, MoreRpgItem.TWEAKS_CONFIG.value.gore_drinker_radius_blocks);
+		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.gore_drinker_armor_damage_ratio);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.gore_drinker_cooldown_seconds);
+		float splashDamage = (float) Math.max(0.0, attacker.getAttributeValue(EntityAttributes.GENERIC_ARMOR) * ratio);
+		return triggerTargetSplash1Block(attacker, primaryTarget, radius, splashDamage, GORE_DRINKER_COOLDOWN_UNTIL, cooldownSeconds);
+	}
+
+	/**
+	 * Gallant Rapier: each normal attack has a 10% chance to heal 10% Max Health (3s CD after proc).
+	 */
+	public static void tryTriggerGallantRapierHeal(LivingEntity attacker) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive()) {
+			return;
+		}
+		var gallantRapierItem = vao.morerpgitem.item.ModEquipment.GALLANT_RAPIER.item();
+		if (gallantRapierItem == null || !attacker.getMainHandStack().isOf(gallantRapierItem)) {
+			return;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = GALLANT_RAPIER_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return;
+		}
+		double chance = Math.max(0.0, Math.min(1.0, MoreRpgItem.TWEAKS_CONFIG.value.gallant_rapier_heal_chance));
+		if (chance <= 0.0 || attacker.getRandom().nextDouble() >= chance) {
+			return;
+		}
+		double healRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.gallant_rapier_heal_max_health_ratio);
+		float healAmount = (float) Math.max(0.0, attacker.getMaxHealth() * healRatio);
+		if (healAmount > 0.0F) {
+			attacker.heal(healAmount);
+			if (attacker.getWorld() instanceof ServerWorld serverWorld) {
+				serverWorld.spawnParticles(ParticleTypes.HEART, attacker.getX(), attacker.getBodyY(0.8), attacker.getZ(), 4, 0.3, 0.3, 0.3, 0.0);
+			}
+		}
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.gallant_rapier_cooldown_seconds);
+		if (cooldownSeconds > 0.0) {
+			GALLANT_RAPIER_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+	}
+
+	/**
+	 * Disciplined Rapier: every 4th normal attack off cooldown deals 3% of the target's Max Health as bonus damage (15s CD).
+	 */
+	public static float getDisciplinedRapierBonusDamage(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return 0.0F;
+		}
+		var rapierItem = vao.morerpgitem.item.ModEquipment.DISCIPLINED_RAPIER.item();
+		if (rapierItem == null || !attacker.getMainHandStack().isOf(rapierItem)) {
+			return 0.0F;
+		}
+		long now = attacker.getWorld().getTime();
+		long readyAt = DISCIPLINED_RAPIER_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now < readyAt) {
+			return 0.0F;
+		}
+		int interval = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.disciplined_rapier_hit_interval);
+		int nextCount = DISCIPLINED_RAPIER_HIT_COUNTS.getOrDefault(attacker.getUuid(), 0) + 1;
+		if (nextCount < interval) {
+			DISCIPLINED_RAPIER_HIT_COUNTS.put(attacker.getUuid(), nextCount);
+			return 0.0F;
+		}
+		DISCIPLINED_RAPIER_HIT_COUNTS.put(attacker.getUuid(), 0);
+		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.disciplined_rapier_target_max_health_ratio);
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.disciplined_rapier_cooldown_seconds);
+		if (cooldownSeconds > 0.0) {
+			DISCIPLINED_RAPIER_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+		return (float) Math.max(0.0, target.getMaxHealth() * ratio);
+	}
+
+	/**
+	 * Stripe Breaker: after blocking an attack with a shield, grants +50% Movement Speed for 3s and deals 10% Attack Damage
+	 * to hostile entities within 2 blocks around the wielder (10s CD).
+	 */
+	public static void onPlayerShieldBlock(PlayerEntity player, DamageSource source) {
+		if (player.getWorld().isClient() || !player.isAlive()) {
+			return;
+		}
+		var stripeBreakerItem = vao.morerpgitem.item.ModEquipment.STRIPE_BREAKER.item();
+		if (!isHoldingWeapon(player, stripeBreakerItem)) {
+			return;
+		}
+		long now = player.getWorld().getTime();
+		long readyAt = STRIPE_BREAKER_COOLDOWN_UNTIL.getOrDefault(player.getUuid(), 0L);
+		if (now < readyAt) {
+			return;
+		}
+		double cooldownSeconds = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.stripe_breaker_cooldown_seconds);
+		if (cooldownSeconds > 0.0) {
+			STRIPE_BREAKER_COOLDOWN_UNTIL.put(player.getUuid(), now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+
+		float speedSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.stripe_breaker_speed_duration_seconds);
+		applyBeneficialEffect(STRIPE_BREAKER_RUSH, player, player, speedSeconds);
+
+		double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.stripe_breaker_radius_blocks);
+		double dmgRatio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.stripe_breaker_attack_damage_ratio);
+		float shockwaveDamage = (float) Math.max(0.0, player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * dmgRatio);
+
+		var world = player.getWorld();
+		var box = player.getBoundingBox().expand(radius);
+		java.util.Set<LivingEntity> areaTargets = new java.util.LinkedHashSet<>();
+		for (Entity raw : world.getOtherEntities(player, box, entity -> !entity.isSpectator())) {
+			Entity resolved = net.spell_engine.compat.MultipartEntityCompat.coalesce(raw);
+			if (resolved instanceof LivingEntity living
+					&& living.isAlive()
+					&& EntityRelations.actionAllowed(SpellTarget.FocusMode.AREA, SpellTarget.Intent.HARMFUL, player, living)) {
+				areaTargets.add(living);
+			}
+		}
+
+		if (shockwaveDamage > 0.0F && !areaTargets.isEmpty() && !WEAPON_SPLASH_IN_PROGRESS.contains(player.getUuid())) {
+			WEAPON_SPLASH_IN_PROGRESS.add(player.getUuid());
+			try {
+				DamageSource pulseSource = world.getDamageSources().playerAttack(player);
+				for (LivingEntity victim : areaTargets) {
+					victim.damage(pulseSource, shockwaveDamage);
+				}
+			} finally {
+				WEAPON_SPLASH_IN_PROGRESS.remove(player.getUuid());
+			}
+		}
+
+		if (world instanceof ServerWorld serverWorld) {
+			serverWorld.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getBodyY(0.4), player.getZ(), 10, radius * 0.4, 0.2, radius * 0.4, 0.05);
+			serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
+					SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 1.0F, 1.2F);
+		}
+	}
+
+	/**
+	 * Gnoll Cleaver: every 3rd consecutive normal attack grants +1% Rage Power (up to 5 stacks); resets stacks and counter after 3s without attacking.
+	 */
+	public static void updateGnollCleaverHit(LivingEntity attacker) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || GNOLL_CLEAVER_FRENZY.entry == null) {
+			return;
+		}
+		var gnollItem = vao.morerpgitem.item.ModEquipment.GNOLL_CLEAVER.item();
+		if (gnollItem == null || !attacker.getMainHandStack().isOf(gnollItem)) {
+			return;
+		}
+		long now = attacker.getWorld().getTime();
+		double inactivitySeconds = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.gnoll_cleaver_inactivity_seconds);
+		long inactivityTicks = Math.max(1L, Math.round(inactivitySeconds * 20.0));
+		long lastHit = GNOLL_CLEAVER_LAST_HIT_TICK.getOrDefault(attacker.getUuid(), 0L);
+		if (lastHit > 0L && now - lastHit > inactivityTicks) {
+			GNOLL_CLEAVER_HIT_COUNTS.put(attacker.getUuid(), 0);
+			attacker.removeStatusEffect(GNOLL_CLEAVER_FRENZY.entry);
+		}
+		GNOLL_CLEAVER_LAST_HIT_TICK.put(attacker.getUuid(), now);
+
+		int interval = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.gnoll_cleaver_hit_interval);
+		int maxStacks = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.gnoll_cleaver_max_stacks);
+		int durationTicks = Math.max(1, (int) inactivityTicks);
+		int nextCount = GNOLL_CLEAVER_HIT_COUNTS.getOrDefault(attacker.getUuid(), 0) + 1;
+
+		StatusEffectInstance current = attacker.getStatusEffect(GNOLL_CLEAVER_FRENZY.entry);
+		int currentAmp = current != null ? current.getAmplifier() : -1;
+		int newAmp = currentAmp;
+		if (nextCount >= interval) {
+			GNOLL_CLEAVER_HIT_COUNTS.put(attacker.getUuid(), 0);
+			newAmp = Math.min(maxStacks - 1, currentAmp + 1);
+		} else {
+			GNOLL_CLEAVER_HIT_COUNTS.put(attacker.getUuid(), nextCount);
+		}
+		if (newAmp >= 0) {
+			attacker.addStatusEffect(
+					new StatusEffectInstance(GNOLL_CLEAVER_FRENZY.entry, durationTicks, newAmp, false, false, true),
+					attacker
+			);
+		}
+	}
+
+	/**
+	 * Hyoga Edge: slows struck enemies by 15% for 3s and grants stacking +0.05 Attack Speed (up to 5 stacks, expires after 3s without attacking).
+	 */
+	public static void tryApplyHyogaEdgeHit(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !target.isAlive()
+				|| WEAPON_SPLASH_IN_PROGRESS.contains(attacker.getUuid())) {
+			return;
+		}
+		var hyogaItem = vao.morerpgitem.item.ModEquipment.HYOGA_EDGE.item();
+		if (hyogaItem == null || !attacker.getMainHandStack().isOf(hyogaItem)) {
+			return;
+		}
+		float slowSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.hyoga_edge_slow_duration_seconds);
+		applyHarmfulEffect(HYOGA_EDGE_CHILL, target, attacker, slowSeconds);
+
+		if (HYOGA_EDGE_FRENZY.entry == null) {
+			return;
+		}
+		double inactivitySeconds = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.hyoga_edge_inactivity_seconds);
+		int maxStacks = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.hyoga_edge_max_stacks);
+		int durationTicks = Math.max(1, (int) Math.round(inactivitySeconds * 20.0));
+		StatusEffectInstance current = attacker.getStatusEffect(HYOGA_EDGE_FRENZY.entry);
+		int nextAmp = current == null ? 0 : Math.min(maxStacks - 1, current.getAmplifier() + 1);
+		attacker.addStatusEffect(
+				new StatusEffectInstance(HYOGA_EDGE_FRENZY.entry, durationTicks, nextAmp, false, false, true),
+				attacker
+		);
+	}
+
+	/**
+	 * Black Hole Gauntlet: every 2nd consecutive normal attack deals 20% of combined Arcane Power and Soul Power as bonus Arcane damage.
+	 */
+	public static void processBlackHoleGauntletHit(LivingEntity attacker, LivingEntity target) {
+		if (attacker.getWorld().isClient()
+				|| !attacker.isAlive()
+				|| !target.isAlive()
+				|| WEAPON_SPLASH_IN_PROGRESS.contains(attacker.getUuid())) {
+			return;
+		}
+		var gauntletItem = vao.morerpgitem.item.ModEquipment.BLACK_HOLE_GAUNTLET.item();
+		if (gauntletItem == null || !attacker.getMainHandStack().isOf(gauntletItem)) {
+			return;
+		}
+		int interval = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.black_hole_gauntlet_hit_interval);
+		int nextCount = BLACK_HOLE_GAUNTLET_HIT_COUNTS.getOrDefault(attacker.getUuid(), 0) + 1;
+		if (nextCount < interval) {
+			BLACK_HOLE_GAUNTLET_HIT_COUNTS.put(attacker.getUuid(), nextCount);
+			return;
+		}
+		BLACK_HOLE_GAUNTLET_HIT_COUNTS.put(attacker.getUuid(), 0);
+
+		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.black_hole_gauntlet_power_ratio);
+		double arcanePower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.ARCANE, attacker).baseValue());
+		double soulPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.SOUL, attacker).baseValue());
+		float bonusArcane = (float) ((arcanePower + soulPower) * ratio);
+		if (bonusArcane <= 0.0F) {
+			return;
+		}
+
+		WEAPON_SPLASH_IN_PROGRESS.add(attacker.getUuid());
+		int prevTimeUntilRegen = target.timeUntilRegen;
+		try {
+			// Clear the melee hit's i-frames briefly so the secondary Arcane proc always lands reliably.
+			target.timeUntilRegen = 0;
+			DamageSource arcaneSource = SpellDamageSource.create(SpellSchools.ARCANE, attacker);
+			target.damage(arcaneSource, bonusArcane);
+		} finally {
+			target.timeUntilRegen = Math.max(prevTimeUntilRegen, target.timeUntilRegen);
+			WEAPON_SPLASH_IN_PROGRESS.remove(attacker.getUuid());
+		}
+		if (attacker.getWorld() instanceof ServerWorld serverWorld) {
+			serverWorld.spawnParticles(ParticleTypes.WITCH, target.getX(), target.getBodyY(0.5), target.getZ(), 8, 0.3, 0.3, 0.3, 0.05);
+		}
+	}
+
+	/**
+	 * Devil Handshake: grants stacking +5% Attack Speed and +5% Movement Speed per normal attack (max 5 stacks; resets after 3s without normal attacking).
+	 */
+	public static void updateDevilHandshakeHit(LivingEntity attacker) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || DEVIL_HANDSHAKE_FRENZY.entry == null) {
+			return;
+		}
+		var handshakeItem = vao.morerpgitem.item.ModEquipment.DEVIL_HANDSHAKE.item();
+		if (handshakeItem == null || !attacker.getMainHandStack().isOf(handshakeItem)) {
+			return;
+		}
+		double inactivitySeconds = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.devil_handshake_inactivity_seconds);
+		int maxStacks = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.devil_handshake_max_stacks);
+		int durationTicks = Math.max(1, (int) Math.round(inactivitySeconds * 20.0));
+		StatusEffectInstance current = attacker.getStatusEffect(DEVIL_HANDSHAKE_FRENZY.entry);
+		int nextAmp = current == null ? 0 : Math.min(maxStacks - 1, current.getAmplifier() + 1);
+		attacker.addStatusEffect(
+				new StatusEffectInstance(DEVIL_HANDSHAKE_FRENZY.entry, durationTicks, nextAmp, false, false, true),
+				attacker
+		);
+	}
+
+	/**
+	 * Synchronizes dynamic held-weapon passives and expires timed weapon shields/counters for all online players.
+	 */
+	public static void tickServerWeaponPassives(MinecraftServer server) {
+		var phantomDancerItem = vao.morerpgitem.item.ModEquipment.PHANTOM_DANCER.item();
+		var umbralGlaiveItem = vao.morerpgitem.item.ModEquipment.UMBRAL_GLAIVE.item();
+		var blackHoleItem = vao.morerpgitem.item.ModEquipment.BLACK_HOLE_GAUNTLET.item();
+		double gnollInactivitySeconds = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.gnoll_cleaver_inactivity_seconds);
+		long gnollInactivityTicks = Math.max(1L, Math.round(gnollInactivitySeconds * 20.0));
+		for (var player : server.getPlayerManager().getPlayerList()) {
+			updatePhantomDancerModifiers(player, isHoldingWeapon(player, phantomDancerItem));
+			updateUmbralGlaiveModifiers(player, isHoldingWeapon(player, umbralGlaiveItem));
+			if (!isHoldingWeapon(player, blackHoleItem)) {
+				BLACK_HOLE_GAUNTLET_HIT_COUNTS.remove(player.getUuid());
+			}
+
+			ActiveEclipseShield shield = ECLIPSE_ACTIVE_SHIELDS.get(player.getUuid());
+			if (shield != null && (!player.isAlive() || player.getWorld().getTime() >= shield.expireTick())) {
+				clearEclipseShield(player);
+			}
+
+			long lastGnollHit = GNOLL_CLEAVER_LAST_HIT_TICK.getOrDefault(player.getUuid(), 0L);
+			if (lastGnollHit > 0L && (!player.isAlive() || player.getWorld().getTime() - lastGnollHit > gnollInactivityTicks)) {
+				GNOLL_CLEAVER_HIT_COUNTS.remove(player.getUuid());
+				GNOLL_CLEAVER_LAST_HIT_TICK.remove(player.getUuid());
+				if (GNOLL_CLEAVER_FRENZY.entry != null) {
+					player.removeStatusEffect(GNOLL_CLEAVER_FRENZY.entry);
+				}
+			}
 		}
 	}
 }

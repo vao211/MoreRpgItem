@@ -3,6 +3,7 @@
 	"package": "vao.morerpgitem.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"ItemRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:frost_hammer",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:hullbreaker",
+      "required": false
+    }
+  ]
+}

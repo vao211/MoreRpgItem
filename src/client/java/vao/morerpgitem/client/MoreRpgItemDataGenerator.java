@@ -1,10 +1,15 @@
 package vao.morerpgitem.client;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
+import net.minecraft.data.DataOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.DataWriter;
 import net.minecraft.data.client.BlockStateModelGenerator;
 import net.minecraft.data.client.ItemModelGenerator;
 import net.minecraft.data.client.ModelIds;
@@ -35,9 +40,44 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 		pack.addProvider(ItemTagGenerator::new);
 		pack.addProvider(ModelProvider::new);
+		pack.addProvider(ModWeaponAttributeGenerator::new);
 		pack.addProvider(ModSpellGenerator::new);
 		pack.addProvider(EnglishLangGenerator::new);
 		pack.addProvider(VietnameseLangGenerator::new);
+	}
+
+	public static class ModWeaponAttributeGenerator implements DataProvider {
+		private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+		private final FabricDataOutput dataOutput;
+
+		public ModWeaponAttributeGenerator(FabricDataOutput dataOutput) {
+			this.dataOutput = dataOutput;
+		}
+
+		@Override
+		public CompletableFuture<?> run(DataWriter writer) {
+			var pathResolver = this.dataOutput.getResolver(DataOutput.OutputType.DATA_PACK, "weapon_attributes");
+			var futures = new java.util.ArrayList<CompletableFuture<?>>();
+			for (var weapon : ModEquipment.WEAPONS) {
+				String preset = ModEquipment.resolveBetterCombatPreset(weapon);
+				if (preset.isEmpty()) {
+					continue;
+				}
+				Map<String, Object> json = new LinkedHashMap<>();
+				json.put("parent", preset);
+				var overrides = ModEquipment.BETTER_COMBAT_ATTRIBUTE_OVERRIDES.get(weapon.id());
+				if (overrides != null && !overrides.isEmpty()) {
+					json.put("attributes", overrides);
+				}
+				futures.add(DataProvider.writeToPath(writer, GSON.toJsonTree(json), pathResolver.resolveJson(weapon.id())));
+			}
+			return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+		}
+
+		@Override
+		public String getName() {
+			return "More RPG Items Better Combat Weapon Attributes";
+		}
 	}
 
 	public static class ItemTagGenerator extends RPGSeriesDataGen.ItemTagGenerator {
@@ -126,7 +166,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 				itemModelGenerator.register(entry.item().get(), Models.GENERATED);
 			}
 			for (var weapon : ModEquipment.WEAPONS) {
-				if (weapon.item() != null) {
+				if (weapon.item() != null && !hasCustom3DModel(weapon.id().getPath())) {
 					itemModelGenerator.register(weapon.item(), Models.HANDHELD);
 				}
 			}
@@ -135,6 +175,14 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					itemModelGenerator.register((net.minecraft.item.Item) piece, Models.GENERATED);
 				}
 			}
+		}
+
+		private static boolean hasCustom3DModel(String itemPath) {
+			return switch (itemPath) {
+				case "frost_hammer", "hullbreaker", "gore_drinker", "stripe_breaker",
+						"black_hole_gauntlet", "devil_handshake" -> true;
+				default -> false;
+			};
 		}
 	}
 
@@ -159,6 +207,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		@Override
 		public void generateTranslations(RegistryWrapper.WrapperLookup wrapperLookup, TranslationBuilder builder) {
 			builder.add(ModItemGroup.TRANSLATION_KEY, "More RPG Items");
+			builder.add(ModItemGroup.WEAPONS_TRANSLATION_KEY, "More RPG Weapons");
 			builder.add("gamerule." + ModGameRules.FRIENDLY_FIRE_NAME, "Friendly Fire");
 			builder.add(
 					"gamerule." + ModGameRules.FRIENDLY_FIRE_NAME + ".description",
@@ -181,6 +230,110 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					builder.add(weapon.item().getTranslationKey(), weapon.translatedName());
 				}
 			}
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
+					"Passive: Attacks deal 1% of the target's current Health as bonus damage (1s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY,
+					"Passive: Shatter: Each attack reduces target armor by 6% in 5s, up to 5 stacks. (Cooldown: 0.3s)"
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Dispel: Attacks have a 20% chance to grant 20% damage reduction for 5s. (Cooldown: 20s)"
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Armor Break: Attacks ignore 8.5 of the target's Armor."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY,
+					"Passive: Gift of the Swift: Critical hits grant +20% Movement Speed for 2s."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY,
+					"Passive: Incinerate Curse: Skill or spell damage inflicts Incinerate for 5s. Critical normal attacks against Incinerated targets deal +20% Critical Damage (Cooldown: 8s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Attacks slow the target by 20% and grant +10% Movement Speed for 2s. Normal attacks deal +20% Attack Damage as bonus damage (Cooldown: 6.5s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Grants +2 Armor and +2 Armor Toughness to allies within 5x5 blocks. Every 5th attack launches enemies in a 3x3 area around the target 4 blocks upward and deals bonus damage equal to 20% of your Max Health."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY,
+					"Passive: Rising Moon: Every 3rd normal attack deals +20% Attack Damage and grants golden Absorption hearts equal to 10% of your Attack Damage for 5s (Cooldown: 20s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Grants Critical Chance and Evasion Chance equal to 4% per Attack Speed, and allows passing through entities."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY,
+					"Passive: Every 4s, your next attack is a guaranteed Critical Strike and restores 20% of your missing Health."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY,
+					"Passive: Umbra: When it is dark or under shelter, gains +10% Attack Damage and deals +10% bonus damage to Undead mobs."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY,
+					"Passive: Using the Swipe skill executes hit enemies at or below 10% Max Health (max 200 execute damage)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Killing a mob immediately reduces current active spell and skill cooldowns by 10%."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Attacks inflict Incinerate for 4s. Attacking an Incinerated enemy stuns them for 1s and grants +1 Attack Range for 4s (Cooldown: 8s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY,
+					"Passive: Normal attacks deal 30% of your Attack Damage to enemies within 1 block around the target (Cooldown: 2s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Normal attacks have a 10% chance to restore 10% of your Max Health (3s cooldown after activation)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Every 4th normal attack deals bonus damage equal to 3% of the target's Max Health (Cooldown: 15s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Normal attacks deal damage equal to 30% of your Armor to enemies within 1 block around the target (Cooldown: 2s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Blocking an attack with a shield grants +50% Movement Speed for 3s and deals 10% of your Attack Damage within 2 blocks around you (Cooldown: 10s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Every 3rd consecutive normal attack grants +1% Rage Power (stacks up to 5 times). Resets stacks and counter after 3s without attacking."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY,
+					"Passive: Attacks slow enemies by 15% for 3s and grant +0.05 Attack Speed per hit (stacks up to 5 times; expires after 3s without attacking)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					"Passive: Shatter: Each attack reduces target Armor by 6% for 5s, up to 5 stacks (Cooldown: 0.3s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY,
+					"Passive: Normal attacks deal 30% of your Attack Damage to enemies within 1 block around the target (Cooldown: 2s)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY,
+					"Passive: Every 2nd consecutive normal attack deals 20% of your combined Arcane Power and Soul Power as bonus Arcane damage."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY,
+					"Passive: Normal attacks grant +5% Attack Speed and +5% Movement Speed (stacks up to 5 times; resets after 3s without a normal attack)."
+			);
 
 			for (var entry : ModSpells.ENTRIES) {
 				var id = entry.id();
@@ -203,6 +356,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		@Override
 		public void generateTranslations(RegistryWrapper.WrapperLookup wrapperLookup, TranslationBuilder builder) {
 			builder.add(ModItemGroup.TRANSLATION_KEY, "Vật Phẩm RPG");
+			builder.add(ModItemGroup.WEAPONS_TRANSLATION_KEY, "Vũ Khí RPG");
 			builder.add("gamerule." + ModGameRules.FRIENDLY_FIRE_NAME, "Sát Thương Đồng Đội (Friendly Fire)");
 			builder.add(
 					"gamerule." + ModGameRules.FRIENDLY_FIRE_NAME + ".description",
@@ -219,6 +373,116 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			for (var entry : ModJewelry.ENTRIES) {
 				builder.add(entry.item().get().getTranslationKey(), entry.nameVi());
 			}
+
+			for (var weapon : ModEquipment.WEAPONS) {
+				if (weapon.item() != null && !weapon.translatedName().isEmpty()) {
+					builder.add(weapon.item().getTranslationKey(), weapon.translatedName());
+				}
+			}
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh gây thêm 1% máu hiện tại của mục tiêu thành sát thương thêm (1 giây hồi)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Phá Vỡ: Mỗi đòn đánh giảm 6% Giáp của mục tiêu trong 5 giây, tối đa 5 cộng dồn. (Hồi chiêu: 0.3 giây)"
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Hóa Giải: Các đòn đánh có 20% cơ hội cho chủ nhân 20% miễn thương trong 5 giây. (Hồi chiêu: 20 giây)"
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Xuyên Giáp: Đòn đánh bỏ qua 8.5 Giáp của đối phương."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Tốc Hành Thánh Ân: Sau khi chí mạng tăng 20% tốc chạy trong 2 giây."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Ấn Tróc Nã: Gây sát thương bằng kỹ năng hoặc phép sẽ gắn Tróc Nã lên địch trong 5 giây. Đòn đánh thường chí mạng lên địch dính Tróc Nã được cộng thêm 20% sát thương chí mạng (Hồi chiêu: 8 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh làm chậm đối phương 20% và tăng 10% tốc chạy trong 2 giây. Đòn đánh thường gây thêm 20% Sát thương vật lý (Hồi chiêu: 6.5 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Tăng 2 Giáp và 2 Độ Cứng Giáp cho đồng minh quanh vùng 5x5 block. Mỗi đòn đánh thứ 5 hất tung vùng 3x3 quanh mục tiêu lên cao 4 block và gây sát thương thêm bằng 20% Máu tối đa của bản thân."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Rising Moon: Cứ mỗi 3 đòn đánh thường sẽ gây thêm 20% Sát thương vật lý và nhận tim vàng bằng 10% Sát thương vật lý bản thân trong 5 giây (Hồi chiêu: 20 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Nhận tỷ lệ chí mạng và tỷ lệ né đòn bằng 4% mỗi điểm Tốc độ đánh, đồng thời có thể đi xuyên thực thể."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh đầu tiên sau 4 giây chắc chắn chí mạng và hồi 20% lượng máu đã mất."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Umbra: Khi trời tối hoặc đứng dưới mái che sẽ tăng 10% Sát thương vật lý và gây thêm 10% sát thương lên quái Undead."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Dùng kỹ năng Swipe sẽ kết liễu kẻ địch trúng chiêu còn từ 10% Máu tối đa trở xuống (sát thương kết liễu tối đa là 200)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Sau khi tiêu diệt 1 quái vật sẽ giảm ngay 10% thời gian hồi còn lại của các kỹ năng và phép đang hồi."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh trúng địch sẽ gắn hiệu ứng Tróc Nã trong 4 giây. Tấn công kẻ địch đang dính Tróc Nã sẽ làm choáng 1 giây và tăng 1 tầm đánh trong 4 giây (Hồi chiêu: 8 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh thường gây thêm 30% Sát thương vật lý ra xung quanh 1 block quanh mục tiêu (Hồi chiêu: 2 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Mỗi đòn đánh thường có 10% tỷ lệ hồi 10% Máu tối đa (Hồi chiêu: 3 giây sau khi kích hoạt)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Mỗi đòn đánh thường thứ 4 gây thêm 3% Máu tối đa của mục tiêu thành sát thương (Hồi chiêu: 15 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh thường gây thêm sát thương bằng 30% Giáp ra xung quanh 1 block quanh mục tiêu (Hồi chiêu: 2 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Sau khi dựng khiên đỡ được 1 đòn đánh sẽ tăng 50% tốc chạy trong 3 giây và gây 10% Sát thương vật lý ra xung quanh bản thân 2 block (Hồi chiêu: 10 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Mỗi 3 đòn đánh thường liên tiếp tăng 1% Rage Power (cộng dồn tối đa 5 lần). Không tấn công trong 3 giây sẽ mất hiệu ứng và đặt lại bộ đếm."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh làm chậm kẻ địch 15% trong 3 giây và tăng 0.05 tốc độ đánh mỗi đòn (cộng dồn tối đa 5 lần; mất hiệu ứng nếu không tấn công trong 3 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Phá Vỡ: Mỗi đòn đánh giảm 6% Giáp của mục tiêu trong 5 giây, tối đa 5 cộng dồn (Hồi chiêu: 0.3 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh thường gây thêm 30% Sát thương vật lý ra xung quanh 1 block quanh mục tiêu (Hồi chiêu: 2 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh thường thứ 2 liên tiếp gây thêm sát thương Bí Thuật (Arcane) bằng 20% tổng Arcane Power và Soul Power."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Mỗi đòn đánh thường tăng 5% Tốc độ đánh và 5% Tốc chạy (cộng dồn tối đa 5 lần; đặt lại về 0 sau 3 giây không đánh thường)."
+			);
 
 			for (var entry : ModSpells.ENTRIES) {
 				var id = entry.id();

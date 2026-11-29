@@ -17,9 +17,12 @@ public abstract class PlayerEntityCritMixin {
 	@Inject(method = "addCritParticles", at = @At("HEAD"))
 	private void morerpgitem$onMeleeCritParticles(Entity target, CallbackInfo ci) {
 		PlayerEntity player = (PlayerEntity) (Object) this;
-		if (!player.getWorld().isClient()
-				&& ModRelics.isItemEquipped(player, ModRelics.GAUNBOW_COMPANION.item().get())) {
-			ModEffects.tryTriggerGaunbowCompanion(player);
+		if (!player.getWorld().isClient()) {
+			ModEffects.recordVanillaMeleeCrit(player, target);
+			ModEffects.tryTriggerClaveSantiSwift(player);
+			if (ModRelics.isItemEquipped(player, ModRelics.GAUNBOW_COMPANION.item().get())) {
+				ModEffects.tryTriggerGaunbowCompanion(player);
+			}
 		}
 	}
 }

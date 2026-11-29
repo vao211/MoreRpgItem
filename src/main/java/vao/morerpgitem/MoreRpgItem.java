@@ -2,6 +2,9 @@ package vao.morerpgitem;
 
 import com.mrpg_lib.compat.spell_power.MoreSpellSchools;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Identifier;
 import net.spell_engine.rpg_series.config.ConfigFile;
 import net.spell_power.api.SpellSchool;
@@ -45,7 +48,7 @@ public class MoreRpgItem implements ModInitializer {
 	).builder().setDirectory(MOD_ID).sanitize(true).build();
 
 	public static final ConfigManager<ConfigFile.Equipment> EQUIPMENT_CONFIG = new ConfigManager<>(
-			"equipment_v1", new ConfigFile.Equipment()
+			"equipment_v2", new ConfigFile.Equipment()
 	).builder().setDirectory(MOD_ID).sanitize(true).build();
 
 	public static final ConfigManager<ConfigFile.Effects> EFFECT_CONFIG = new ConfigManager<>(
@@ -93,7 +96,29 @@ public class MoreRpgItem implements ModInitializer {
 		ModLootTables.register(LOOT_CONFIG.value);
 		LOOT_CONFIG.save();
 
+		registerCompatResourcePacks();
+
 		LOGGER.info("Initialized More RPG Items ({})", MOD_ID);
+	}
+
+	private static void registerCompatResourcePacks() {
+		var loader = FabricLoader.getInstance();
+		loader.getModContainer(MOD_ID).ifPresent(container -> {
+			if (loader.isModLoaded("berserker_rpg")) {
+				ResourceManagerHelper.registerBuiltinResourcePack(
+						id("berserker_compat"),
+						container,
+						ResourcePackActivationType.ALWAYS_ENABLED
+				);
+			}
+			if (loader.isModLoaded("bards_rpg")) {
+				ResourceManagerHelper.registerBuiltinResourcePack(
+						id("bards_compat"),
+						container,
+						ResourcePackActivationType.ALWAYS_ENABLED
+				);
+			}
+		});
 	}
 
 	private static void ensureSpellSchoolsRegistered() {

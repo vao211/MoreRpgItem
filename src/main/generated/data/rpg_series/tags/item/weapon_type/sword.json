@@ -1,0 +1,40 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:fafnir_red_sword",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:night_harvester",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:tiamat",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:gallant_rapier",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:disciplined_rapier",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:gnoll_cleaver",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:hyoga_edge",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:black_hole_gauntlet",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:devil_handshake",
+      "required": false
+    }
+  ]
+}

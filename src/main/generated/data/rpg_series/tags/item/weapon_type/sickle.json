@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:death_sickle",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:essence_reaver",
+      "required": false
+    }
+  ]
+}

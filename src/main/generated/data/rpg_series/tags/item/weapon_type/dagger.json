@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:curse_of_death",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:phantom_dancer",
+      "required": false
+    }
+  ]
+}

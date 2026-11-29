@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:rank_breaker",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:sundered_sky",
+      "required": false
+    }
+  ]
+}

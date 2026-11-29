@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:black_cleaver",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:ravenous_hydra",
+      "required": false
+    }
+  ]
+}

@@ -452,4 +452,350 @@ public class TweaksConfig {
 	 * Cooldown in seconds for Eternity Belt's death-prevention revive effect.
 	 */
 	public double eternity_belt_cooldown_seconds = 360.0;
+
+	/**
+	 * Fraction of target's current health dealt as bonus damage by Fafnir Red Sword (0.01 = 1%).
+	 */
+	public double fafnir_red_sword_current_health_damage_ratio = 0.01;
+
+	/**
+	 * Internal cooldown in seconds for Fafnir Red Sword's bonus damage passive.
+	 */
+	public double fafnir_red_sword_cooldown_seconds = 1.0;
+
+	/**
+	 * Duration in seconds of Longinus Glaive's Shatter armor-reduction debuff.
+	 */
+	public double longinus_glaive_shatter_duration_seconds = 5.0;
+
+	/**
+	 * Maximum stacks of Longinus Glaive's Shatter debuff (each stack = -6% Armor).
+	 */
+	public int longinus_glaive_shatter_max_stacks = 5;
+
+	/**
+	 * Internal cooldown in seconds for applying/stacking Longinus Glaive's Shatter debuff.
+	 */
+	public double longinus_glaive_shatter_cooldown_seconds = 0.3;
+
+	/**
+	 * Proc chance on direct hit for The Dinister's Dispel damage-reduction buff (0.20 = 20%).
+	 */
+	public double the_dinister_dispel_proc_chance = 0.20;
+
+	/**
+	 * Duration in seconds of The Dinister's Dispel damage-reduction buff.
+	 */
+	public double the_dinister_dispel_duration_seconds = 5.0;
+
+	/**
+	 * Cooldown in seconds for The Dinister's Dispel passive proc.
+	 */
+	public double the_dinister_dispel_cooldown_seconds = 20.0;
+
+	/**
+	 * Flat target Armor ignored on direct attacks with Rank Breaker.
+	 */
+	public double rank_breaker_armor_penetration = 8.5;
+
+	/**
+	 * Duration in seconds of Clave Santi's Gift of the Swift movement-speed buff after landing a critical hit.
+	 */
+	public double clave_santi_swift_duration_seconds = 2.0;
+
+	/**
+	 * Duration in seconds of Curse of Death's Soul Hunt mark applied by skill or spell damage.
+	 */
+	public double curse_of_death_soul_prison_duration_seconds = 5.0;
+
+	/**
+	 * Extra critical damage multiplier granted on critical normal attacks against Soul Hunt targets (0.20 = +20%).
+	 */
+	public double curse_of_death_bonus_crit_damage = 0.20;
+
+	/**
+	 * Cooldown in seconds for Curse of Death's bonus critical damage on Soul Hunt targets.
+	 */
+	public double curse_of_death_cooldown_seconds = 8.0;
+
+	/**
+	 * Duration in seconds of Frost Hammer's -20% enemy movement slow on hit.
+	 */
+	public double frost_hammer_slow_duration_seconds = 2.0;
+
+	/**
+	 * Duration in seconds of Frost Hammer's +10% wielder movement speed buff on hit.
+	 */
+	public double frost_hammer_speed_duration_seconds = 2.0;
+
+	/**
+	 * Fraction of attacker's Attack Damage dealt as bonus damage on Frost Hammer normal attacks (0.20 = 20%).
+	 */
+	public double frost_hammer_bonus_attack_damage_ratio = 0.20;
+
+	/**
+	 * Cooldown in seconds for Frost Hammer's bonus normal-attack damage.
+	 */
+	public double frost_hammer_bonus_damage_cooldown_seconds = 6.5;
+
+	/**
+	 * Horizontal half-extent in blocks for HullBreaker's 5x5 ally armor aura (2.5 -> 5x5 area).
+	 */
+	public double hullbreaker_aura_horizontal_radius = 2.5;
+
+	/**
+	 * Vertical half-extent in blocks for HullBreaker's ally armor aura.
+	 */
+	public double hullbreaker_aura_vertical_radius = 2.5;
+
+	/**
+	 * Duration in seconds of HullBreaker's refreshed ally aura buff.
+	 */
+	public double hullbreaker_aura_duration_seconds = 2.0;
+
+	/**
+	 * Number of direct hits required to trigger HullBreaker's shockwave launch and bonus damage.
+	 */
+	public int hullbreaker_slam_hit_interval = 5;
+
+	/**
+	 * Horizontal half-extent in blocks around the hit target for HullBreaker's 3x3 shockwave (1.5 -> 3x3 area).
+	 */
+	public double hullbreaker_slam_horizontal_radius = 1.5;
+
+	/**
+	 * Vertical half-extent in blocks around the hit target for HullBreaker's shockwave.
+	 */
+	public double hullbreaker_slam_vertical_radius = 2.0;
+
+	/**
+	 * Upward launch velocity applied by HullBreaker's 5th-hit shockwave (~0.80 launches ~4 blocks high).
+	 */
+	public double hullbreaker_slam_launch_velocity = 0.80;
+
+	/**
+	 * Fraction of wielder's Max Health dealt as bonus shockwave damage on HullBreaker's 5th hit (0.20 = 20%).
+	 */
+	public double hullbreaker_slam_max_health_damage_ratio = 0.20;
+
+	/**
+	 * Number of normal attacks required to trigger Eclipse's Rising Moon passive.
+	 */
+	public int eclipse_hit_interval = 3;
+
+	/**
+	 * Fraction of attacker's Attack Damage dealt as bonus damage by Eclipse's Rising Moon (0.20 = 20%).
+	 */
+	public double eclipse_bonus_attack_damage_ratio = 0.20;
+
+	/**
+	 * Fraction of attacker's Attack Damage granted as golden Absorption hearts by Eclipse's Rising Moon (0.10 = 10%).
+	 */
+	public double eclipse_absorption_attack_damage_ratio = 0.10;
+
+	/**
+	 * Duration in seconds of Eclipse's Rising Moon golden Absorption hearts.
+	 */
+	public double eclipse_absorption_duration_seconds = 5.0;
+
+	/**
+	 * Cooldown in seconds for Eclipse's Rising Moon passive.
+	 */
+	public double eclipse_cooldown_seconds = 20.0;
+
+	/**
+	 * Multiplier applied to Attack Speed to grant bonus Critical Chance and Evasion Chance while wielding Phantom Dancer
+	 * (0.04 = +4% Crit Chance and +4% Evasion Chance per 1.0 Attack Speed, e.g. 2.2 AS -> +8.8%).
+	 */
+	public double phantom_dancer_speed_to_crit_evasion_multiplier = 0.04;
+
+	/**
+	 * Cooldown in seconds for Sundered Sky's guaranteed critical strike and missing-health heal.
+	 */
+	public double sundered_sky_cooldown_seconds = 4.0;
+
+	/**
+	 * Fraction of missing health healed when Sundered Sky triggers (0.20 = 20%).
+	 */
+	public double sundered_sky_missing_health_heal_ratio = 0.20;
+
+	/**
+	 * Bonus Attack Damage multiplier granted by Umbral Glaive's Umbra passive in darkness or under shelter (0.10 = +10%).
+	 */
+	public double umbral_glaive_darkness_attack_damage_bonus = 0.10;
+
+	/**
+	 * Bonus damage multiplier against Undead mobs while Umbral Glaive's Umbra passive is active (0.10 = +10%).
+	 */
+	public double umbral_glaive_undead_damage_bonus = 0.10;
+
+	/**
+	 * Max health execute threshold ratio for Death Sickle's Swipe weapon skill (0.10 = <=10% Max Health).
+	 */
+	public double death_sickle_execute_max_health_ratio = 0.10;
+
+	/**
+	 * Max execute damage cap dealt by Death Sickle's Swipe skill (200.0 = max 200 damage).
+	 */
+	public double death_sickle_execute_max_damage = 200.0;
+
+	/**
+	 * Fraction of active spell/skill cooldowns reduced immediately when killing a mob with Essence Reaver (0.10 = 10%).
+	 */
+	public double essence_reaver_cooldown_reduction_ratio = 0.10;
+
+	/**
+	 * Duration in seconds of the Incinerate debuff applied on hit by Night Harvester.
+	 */
+	public double night_harvester_incinerate_duration_seconds = 4.0;
+
+	/**
+	 * Stun duration in seconds inflicted by Night Harvester when hitting an Incinerated target.
+	 */
+	public double night_harvester_stun_duration_seconds = 1.0;
+
+	/**
+	 * Bonus Attack Range granted by Night Harvester after stunning an Incinerated target.
+	 */
+	public double night_harvester_reach_bonus = 1.0;
+
+	/**
+	 * Duration in seconds of Night Harvester's bonus Attack Range buff.
+	 */
+	public double night_harvester_reach_duration_seconds = 4.0;
+
+	/**
+	 * Cooldown in seconds for Night Harvester's stun + bonus reach passive proc.
+	 */
+	public double night_harvester_cooldown_seconds = 8.0;
+
+	/**
+	 * Horizontal & vertical AoE cleave radius around the hit target for Tiamat and Ravenous Hydra (1.0 = 1 block).
+	 */
+	public double cleave_splash_radius_blocks = 1.0;
+
+	/**
+	 * Fraction of Attack Damage dealt in the 1-block AoE by Tiamat and Ravenous Hydra (0.30 = 30% Atk Dmg).
+	 */
+	public double cleave_splash_attack_damage_ratio = 0.30;
+
+	/**
+	 * Cooldown in seconds for Tiamat and Ravenous Hydra's 1-block AoE cleave passive.
+	 */
+	public double cleave_splash_cooldown_seconds = 2.0;
+
+	/**
+	 * Proc chance on normal attack for Gallant Rapier's heal (0.10 = 10%).
+	 */
+	public double gallant_rapier_heal_chance = 0.10;
+
+	/**
+	 * Fraction of Max Health healed by Gallant Rapier when triggered (0.10 = 10% Max Health).
+	 */
+	public double gallant_rapier_heal_max_health_ratio = 0.10;
+
+	/**
+	 * Cooldown in seconds after Gallant Rapier's heal triggers.
+	 */
+	public double gallant_rapier_cooldown_seconds = 3.0;
+
+	/**
+	 * Normal-attack hit interval for Disciplined Rapier's bonus damage passive.
+	 */
+	public int disciplined_rapier_hit_interval = 4;
+
+	/**
+	 * Fraction of target's Max Health dealt as bonus damage by Disciplined Rapier (0.03 = 3% Max Health).
+	 */
+	public double disciplined_rapier_target_max_health_ratio = 0.03;
+
+	/**
+	 * Cooldown in seconds for Disciplined Rapier's bonus damage passive.
+	 */
+	public double disciplined_rapier_cooldown_seconds = 15.0;
+
+	/**
+	 * Fraction of wielder's Armor dealt in a 1-block AoE around the target by Gore Drinker (0.30 = 30% Armor).
+	 */
+	public double gore_drinker_armor_damage_ratio = 0.30;
+
+	/**
+	 * Radius in blocks around the target for Gore Drinker's Armor splash.
+	 */
+	public double gore_drinker_radius_blocks = 1.0;
+
+	/**
+	 * Cooldown in seconds for Gore Drinker's Armor splash passive.
+	 */
+	public double gore_drinker_cooldown_seconds = 2.0;
+
+	/**
+	 * Duration in seconds of Stripe Breaker's +50% Movement Speed buff after blocking an attack with a shield.
+	 */
+	public double stripe_breaker_speed_duration_seconds = 3.0;
+
+	/**
+	 * Radius in blocks around the wielder for Stripe Breaker's counter-shockwave after blocking (2.0 = 2 blocks).
+	 */
+	public double stripe_breaker_radius_blocks = 2.0;
+
+	/**
+	 * Fraction of wielder's Attack Damage dealt by Stripe Breaker's counter-shockwave (0.10 = 10%).
+	 */
+	public double stripe_breaker_attack_damage_ratio = 0.10;
+
+	/**
+	 * Cooldown in seconds for Stripe Breaker's shield-block counter passive.
+	 */
+	public double stripe_breaker_cooldown_seconds = 10.0;
+
+	/**
+	 * Consecutive normal-attack interval for Gnoll Cleaver to grant a Rage Power stack.
+	 */
+	public int gnoll_cleaver_hit_interval = 3;
+
+	/**
+	 * Maximum stacks (+1% Rage Power per stack) for Gnoll Cleaver.
+	 */
+	public int gnoll_cleaver_max_stacks = 5;
+
+	/**
+	 * Inactivity window in seconds before Gnoll Cleaver's stacks and hit counter reset.
+	 */
+	public double gnoll_cleaver_inactivity_seconds = 3.0;
+
+	/**
+	 * Duration in seconds of Hyoga Edge's -15% Movement Speed slow on enemies.
+	 */
+	public double hyoga_edge_slow_duration_seconds = 3.0;
+
+	/**
+	 * Maximum stacks (+0.05 Attack Speed per stack) for Hyoga Edge.
+	 */
+	public int hyoga_edge_max_stacks = 5;
+
+	/**
+	 * Inactivity window in seconds before Hyoga Edge's attack-speed stacks expire.
+	 */
+	public double hyoga_edge_inactivity_seconds = 3.0;
+
+	/**
+	 * Consecutive normal-attack interval for Black Hole Gauntlet's bonus Arcane damage proc.
+	 */
+	public int black_hole_gauntlet_hit_interval = 2;
+
+	/**
+	 * Fraction of (Arcane Power + Soul Power) dealt as bonus Arcane damage by Black Hole Gauntlet (0.20 = 20%).
+	 */
+	public double black_hole_gauntlet_power_ratio = 0.20;
+
+	/**
+	 * Maximum stacks (+5% Attack Speed & +5% Movement Speed per stack) for Devil Handshake.
+	 */
+	public int devil_handshake_max_stacks = 5;
+
+	/**
+	 * Inactivity window in seconds before Devil Handshake's stacks expire.
+	 */
+	public double devil_handshake_inactivity_seconds = 3.0;
 }

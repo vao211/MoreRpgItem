@@ -1,0 +1,8 @@
+{
+  "parent": "bettercombat:glaive",
+  "attributes": {
+    "attack_range": 6.0,
+    "range_bonus": 0.0,
+    "two_handed": true
+  }
+}

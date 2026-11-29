@@ -2,23 +2,29 @@ package vao.morerpgitem.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.util.Identifier;
 import net.spell_engine.api.effect.CustomParticleStatusEffect;
 import net.spell_engine.api.render.BuffParticleSpawner;
 import net.spell_engine.api.spell.fx.ParticleGroup;
 import net.spell_engine.api.spell.fx.ParticleGroupBuilder;
 import net.spell_engine.client.util.Color;
 import net.spell_engine.fx.SpellEngineParticles;
+import vao.morerpgitem.MoreRpgItem;
 import vao.morerpgitem.effect.EternityReviveHandler;
 import vao.morerpgitem.effect.ModEffects;
 import vao.morerpgitem.gamerule.ModGameRules;
 
 public class MoreRpgItemClient implements ClientModInitializer {
+	public static final Identifier BLACK_HOLE_GUI_MODEL = MoreRpgItem.id("item/black_hole_gauntlet_gui");
+	public static final Identifier DEVIL_HANDSHAKE_GUI_MODEL = MoreRpgItem.id("item/devil_handshake_gui");
 	private static volatile boolean eternityRevivingActive = false;
 
 	@Override
 	public void onInitializeClient() {
+		ModelLoadingPlugin.register(context -> context.addModels(BLACK_HOLE_GUI_MODEL, DEVIL_HANDSHAKE_GUI_MODEL));
 		ClientPlayNetworking.registerGlobalReceiver(
 				ModGameRules.FriendlyFireSyncPayload.ID,
 				(payload, context) -> ModGameRules.setClientFriendlyFire(payload.enabled())

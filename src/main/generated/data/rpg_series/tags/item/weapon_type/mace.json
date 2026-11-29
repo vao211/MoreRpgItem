@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:gore_drinker",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:stripe_breaker",
+      "required": false
+    }
+  ]
+}

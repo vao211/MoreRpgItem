@@ -15,6 +15,7 @@ import com.mrpg_lib.compat.spell_engine.particle.MoreSpellParticles;
 import com.mrpg_lib.compat.spell_power.MoreSpellSchools;
 import com.mrpg_lib.sounds.MRPGLibSounds;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -44,6 +45,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.spell_engine.api.event.CombatEvents;
 import net.spell_engine.api.spell.Spell;
 import net.spell_engine.api.spell.event.SpellHandlers;
 import net.spell_engine.api.spell.fx.Fx;
@@ -1882,7 +1884,18 @@ public class ModSpells {
 
 		if (!serverTickRegistered) {
 			serverTickRegistered = true;
+			ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, entity, killedEntity) -> {
+				if (entity instanceof LivingEntity killer && killedEntity instanceof LivingEntity killed) {
+					ModEffects.onMobKilledWithEssenceReaver(killer, killed);
+				}
+			});
+			CombatEvents.PLAYER_SHIELD_BLOCK.register(args -> {
+				if (args != null && args.player() != null) {
+					ModEffects.onPlayerShieldBlock(args.player(), args.source());
+				}
+			});
 			ServerTickEvents.END_SERVER_TICK.register(server -> {
+				ModEffects.tickServerWeaponPassives(server);
 				if (!PENDING_ROLL_BUFF_REMOVALS.isEmpty() && ModEffects.ARCHER_ROLL_BOOST.entry != null) {
 					var rollIter = PENDING_ROLL_BUFF_REMOVALS.entrySet().iterator();
 					while (rollIter.hasNext()) {

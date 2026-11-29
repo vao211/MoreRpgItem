@@ -12,6 +12,7 @@ processIncludeJars/
 concept_art/
 docs/
 TODO.md
+src/main/generated/.cache/
 .antigravityignore
 GEMINI.md
 # Gradle wrapper JAR should NOT be ignored

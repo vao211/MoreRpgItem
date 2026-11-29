@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:longinus_glaive",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:umbral_glaive",
+      "required": false
+    }
+  ]
+}

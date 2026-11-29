@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:the_dinister",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:clave_santi",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:eclipse",
+      "required": false
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package vao.morerpgitem.mixin;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
@@ -64,8 +65,18 @@ public abstract class SpellTriggersRelicMixin {
 			Spell.Trigger.Stage stage,
 			CallbackInfo ci
 	) {
-		if (crit && ModRelics.isItemEquipped(player, ModRelics.GAUNBOW_COMPANION.item().get())) {
-			ModEffects.tryTriggerGaunbowCompanion(player);
+		if (crit) {
+			ModEffects.tryTriggerClaveSantiSwift(player);
+			if (ModRelics.isItemEquipped(player, ModRelics.GAUNBOW_COMPANION.item().get())) {
+				ModEffects.tryTriggerGaunbowCompanion(player);
+			}
+		}
+		if (stage == Spell.Trigger.Stage.POST
+				&& impact != null
+				&& impact.action != null
+				&& impact.action.type == Spell.Impact.Action.Type.DAMAGE
+				&& target instanceof LivingEntity livingTarget) {
+			ModEffects.tryApplyCurseOfDeathIncinerate(player, livingTarget);
 		}
 	}
 }

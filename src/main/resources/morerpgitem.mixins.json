@@ -3,6 +3,7 @@
 	"package": "vao.morerpgitem.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"EntityPhantomPhasingMixin",
 		"EntityRelationsFriendlyFireMixin",
 		"LivingEntityCombatDamageMixin",
 		"LivingEntityFriendlyFireMixin",
@@ -12,6 +13,7 @@
 		"PlayerEntityCritMixin",
 		"PlayerEntityFriendlyFireMixin",
 		"ServerPlayerEntityFriendlyFireMixin",
+		"SpellCooldownManagerAccessor",
 		"SpellTriggersRelicMixin"
 	],
 	"injectors": {

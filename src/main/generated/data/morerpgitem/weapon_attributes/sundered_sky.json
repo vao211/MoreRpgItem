@@ -1,0 +1,8 @@
+{
+  "parent": "bettercombat:spear",
+  "attributes": {
+    "attack_range": 6.5,
+    "range_bonus": 0.0,
+    "two_handed": true
+  }
+}

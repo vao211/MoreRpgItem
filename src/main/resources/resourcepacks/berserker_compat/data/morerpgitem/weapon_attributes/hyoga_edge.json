@@ -1,0 +1,8 @@
+{
+  "parent": "berserker_rpg:berserker_axe_attack",
+  "attributes": {
+    "attack_range": 5.1,
+    "range_bonus": 0.0,
+    "two_handed": false
+  }
+}
