@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/mortal_reminder",
+  "textures": {
+    "layer0": "morerpgitem:item/mortal_reminder_pulling_1"
+  }
+}

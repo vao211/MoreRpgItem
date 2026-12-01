@@ -2,9 +2,12 @@ package vao.morerpgitem;
 
 import com.mrpg_lib.compat.spell_power.MoreSpellSchools;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.util.Identifier;
 import net.spell_engine.rpg_series.config.ConfigFile;
 import net.spell_power.api.SpellSchool;
@@ -15,9 +18,11 @@ import org.slf4j.LoggerFactory;
 import vao.morerpgitem.config.FabricCompatibilityConfig;
 import vao.morerpgitem.config.JewelryConfig;
 import vao.morerpgitem.config.ModLootConfig;
+import vao.morerpgitem.config.RangedWeaponsConfig;
 import vao.morerpgitem.config.RelicConfig;
 import vao.morerpgitem.config.TweaksConfig;
 import vao.morerpgitem.effect.EternityReviveHandler;
+import vao.morerpgitem.effect.ModAttributes;
 import vao.morerpgitem.effect.ModEffects;
 import vao.morerpgitem.gamerule.ModGameRules;
 import vao.morerpgitem.item.ModEquipment;
@@ -25,6 +30,7 @@ import vao.morerpgitem.item.ModItemGroup;
 import vao.morerpgitem.item.ModJewelry;
 import vao.morerpgitem.item.ModRelics;
 import vao.morerpgitem.loot.ModLootTables;
+import vao.morerpgitem.mixin.PersistentProjectileEntityAccessor;
 import vao.morerpgitem.spell.ModSpells;
 
 public class MoreRpgItem implements ModInitializer {
@@ -51,6 +57,10 @@ public class MoreRpgItem implements ModInitializer {
 			"equipment_v2", new ConfigFile.Equipment()
 	).builder().setDirectory(MOD_ID).sanitize(true).build();
 
+	public static final ConfigManager<RangedWeaponsConfig> RANGED_EQUIPMENT_CONFIG = new ConfigManager<>(
+			"ranged_v1", new RangedWeaponsConfig()
+	).builder().setDirectory(MOD_ID).sanitize(true).build();
+
 	public static final ConfigManager<ConfigFile.Effects> EFFECT_CONFIG = new ConfigManager<>(
 			"effects_v1", new ConfigFile.Effects()
 	).builder().setDirectory(MOD_ID).sanitize(true).build();
@@ -70,12 +80,14 @@ public class MoreRpgItem implements ModInitializer {
 		RELIC_CONFIG.refresh();
 		JEWELRY_CONFIG.refresh();
 		EQUIPMENT_CONFIG.refresh();
+		RANGED_EQUIPMENT_CONFIG.refresh();
 		EFFECT_CONFIG.refresh();
 		LOOT_CONFIG.refresh();
 
 		boolean ignoreRequiredMods = TWEAKS_CONFIG.value.ignore_items_required_mods;
 
 		ensureSpellSchoolsRegistered();
+		ModAttributes.register();
 		ModGameRules.register();
 		EternityReviveHandler.register();
 		ModSpells.registerHandlers();
@@ -87,8 +99,19 @@ public class MoreRpgItem implements ModInitializer {
 		ModJewelry.register(JEWELRY_CONFIG.value.items, ignoreRequiredMods);
 		JEWELRY_CONFIG.save();
 
-		ModEquipment.register(EQUIPMENT_CONFIG.value);
+		ModEquipment.register(EQUIPMENT_CONFIG.value, RANGED_EQUIPMENT_CONFIG.value);
 		EQUIPMENT_CONFIG.save();
+		RANGED_EQUIPMENT_CONFIG.save();
+
+		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+			if (entity instanceof PersistentProjectileEntity projectile) {
+				ModEffects.onRangedProjectileSpawn(projectile, world);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> ModEffects.onRangedProjectileUnload(entity));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+				ModEffects.onPlayerDisconnectRangedCleanup(handler.getPlayer())
+		);
 
 		ModEffects.register(EFFECT_CONFIG.value);
 		EFFECT_CONFIG.save();

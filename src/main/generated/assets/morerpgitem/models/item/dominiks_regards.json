@@ -1,0 +1,111 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        -90.0,
+        0.0,
+        35.0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -90.0,
+        0.0,
+        -55.0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -90.0,
+        0.0,
+        30.0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "translation": [
+        2.0,
+        0.1,
+        -3.0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -90.0,
+        0.0,
+        -60.0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "translation": [
+        2.0,
+        0.1,
+        -3.0
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "model": "morerpgitem:item/dominiks_regards_pulling_0",
+      "predicate": {
+        "pulling": 1
+      }
+    },
+    {
+      "model": "morerpgitem:item/dominiks_regards_pulling_1",
+      "predicate": {
+        "pull": 0.58,
+        "pulling": 1
+      }
+    },
+    {
+      "model": "morerpgitem:item/dominiks_regards_pulling_2",
+      "predicate": {
+        "pull": 1.0,
+        "pulling": 1
+      }
+    },
+    {
+      "model": "morerpgitem:item/dominiks_regards_arrow",
+      "predicate": {
+        "charged": 1
+      }
+    },
+    {
+      "model": "morerpgitem:item/dominiks_regards_firework",
+      "predicate": {
+        "charged": 1,
+        "firework": 1
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "morerpgitem:item/dominiks_regards"
+  }
+}

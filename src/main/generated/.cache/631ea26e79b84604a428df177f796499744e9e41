@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-29T13:22:24.0758988	More RPG Items/Model Definitions
+// 1.21.1	2026-12-01T19:32:26.605085	More RPG Items/Model Definitions
 6fd3bbe4e950b5b4bf031ef4a7dec76a26cd6184 assets\morerpgitem\models\item\eclipse.json
 5105446a74971e0cc44dc7eeb3a258861a23c30b assets\morerpgitem\models\item\quicksilver_belt.json
 39efe1bba2371c39cd1e61d123a5674a2d330bb3 assets\morerpgitem\models\item\gallant_rapier.json
@@ -16,8 +16,8 @@ be279a4e1671fc76e194267cbc732c0c52a693f3 assets\morerpgitem\models\item\black_cl
 3cbbbab73813546f40aef5594968ef9ecae5e89a assets\morerpgitem\models\item\gnoll_cleaver.json
 71fe9a10142444d0def7b7439acf0f3f6197ffd4 assets\morerpgitem\models\item\rage_glove.json
 d391c7ce072c132d822c48f750f33cd5fae4a6ca assets\morerpgitem\models\item\certificate_of_force_master.json
-c9e1f68c2c75d92a2b337d008ea0d12fedfd826c assets\morerpgitem\models\item\moon_stone_of_witcher.json
 f384208a818b5321cc36084668a8f8c2459f3677 assets\morerpgitem\models\item\diadem_of_song.json
+c9e1f68c2c75d92a2b337d008ea0d12fedfd826c assets\morerpgitem\models\item\moon_stone_of_witcher.json
 3e843a98006cd51c868430808de9bd9707b13cd8 assets\morerpgitem\models\item\zephyr_cloak.json
 aac14cdf5c3086a422b61f43fd4280f541239951 assets\morerpgitem\models\item\heart_of_courage.json
 661aa56792ff5082ceb0230f53eccc62c4b40b87 assets\morerpgitem\models\item\earth_relic.json
@@ -35,8 +35,8 @@ f56e5665b09820f59e7d9564916e1cdc79ec2b79 assets\morerpgitem\models\item\tundra_r
 641aa2e53541578d0289a5c8be931cd68e14704d assets\morerpgitem\models\item\banner_of_war.json
 e866b84f41edc792f7cebbb7f7c33d875fd9b322 assets\morerpgitem\models\item\mage_armguard.json
 1d2abc6997717c1a362fae321235f0cc7e66a70a assets\morerpgitem\models\item\clave_santi.json
-4dbd81325d24fb3295763363aa5ded02162c80e2 assets\morerpgitem\models\item\rank_breaker.json
 0df6a1a3b1eced3f98c38528e40fe178c5425633 assets\morerpgitem\models\item\heart_of_warrior.json
+4dbd81325d24fb3295763363aa5ded02162c80e2 assets\morerpgitem\models\item\rank_breaker.json
 9867c1baa344044d3b0aaf06e3c8f01b0ed694e7 assets\morerpgitem\models\item\wooden_back_shield.json
 4449453764d59a65de4566ac17786bd9af656d3a assets\morerpgitem\models\item\banner_of_command.json
 5dee286f07f7c9d9dba317020666be41db5432de assets\morerpgitem\models\item\curse_of_death.json

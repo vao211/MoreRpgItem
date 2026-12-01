@@ -5,6 +5,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.util.Identifier;
 import net.spell_engine.api.effect.CustomParticleStatusEffect;
 import net.spell_engine.api.render.BuffParticleSpawner;
@@ -48,6 +51,36 @@ public class MoreRpgItemClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ModGameRules.setClientFriendlyFire(false);
 			eternityRevivingActive = false;
+		});
+
+		HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+			var client = MinecraftClient.getInstance();
+			var player = client.player;
+			if (player == null || client.options.hudHidden || ModEffects.TERMINUS_FOCUS.entry == null) {
+				return;
+			}
+			int beneficialIndex = 0;
+			int scaledWidth = client.getWindow().getScaledWidth();
+			for (StatusEffectInstance effect : player.getStatusEffects()) {
+				if (!effect.shouldShowIcon() || !effect.getEffectType().value().isBeneficial()) {
+					continue;
+				}
+				beneficialIndex++;
+				if (effect.getEffectType().equals(ModEffects.TERMINUS_FOCUS.entry)) {
+					int iconX = scaledWidth - 25 * beneficialIndex;
+					int iconY = 1;
+					String countText = String.valueOf(effect.getAmplifier() + 1);
+					int textWidth = client.textRenderer.getWidth(countText);
+					drawContext.drawTextWithShadow(
+							client.textRenderer,
+							countText,
+							iconX + 22 - textWidth,
+							iconY + 14,
+							0xFFF2B3
+					);
+					break;
+				}
+			}
 		});
 
 		CustomParticleStatusEffect.register(

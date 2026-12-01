@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/terminus",
+  "textures": {
+    "layer0": "morerpgitem:item/terminus_pulling_2"
+  }
+}

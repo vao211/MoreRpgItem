@@ -3,7 +3,9 @@ package vao.morerpgitem.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.spell_engine.compat.CriticalStrikeCompat;
 import net.spell_engine.internals.casting.SpellCaster;
@@ -12,6 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import vao.morerpgitem.effect.ModAttributes;
 import vao.morerpgitem.effect.ModEffects;
 import vao.morerpgitem.item.ModRelics;
 import vao.morerpgitem.spell.ModSpells;
@@ -22,6 +25,14 @@ import vao.morerpgitem.spell.ModSpells;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityCombatDamageMixin {
+	@Inject(method = "createLivingAttributes", at = @At("RETURN"))
+	private static void morerpgitem$registerArmorPenetrationAttributes(
+			CallbackInfoReturnable<DefaultAttributeContainer.Builder> cir
+	) {
+		cir.getReturnValue()
+				.add(ModAttributes.ARMOR_PENETRATION)
+				.add(ModAttributes.ARMOR_PENETRATION_PERCENTAGE);
+	}
 	@WrapOperation(
 			method = "applyArmorToDamage",
 			at = @At(
@@ -123,6 +134,9 @@ public abstract class LivingEntityCombatDamageMixin {
 					ModRelics.isItemEquipped(self, ModRelics.SHIELD_OF_THE_LOST.item().get())
 			);
 			ModSpells.onBannerOwnerAttack(attacker, self);
+			if (source.getSource() instanceof PersistentProjectileEntity projectile) {
+				ModEffects.applyRangedArrowOnHitEffects(attacker, self, projectile);
+			}
 			if (isDirectHit) {
 				if (isMeleeCrit) {
 					ModEffects.tryTriggerClaveSantiSwift(attacker);

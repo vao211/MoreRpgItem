@@ -40,6 +40,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 		pack.addProvider(ItemTagGenerator::new);
 		pack.addProvider(ModelProvider::new);
+		pack.addProvider(ModRangedModelGenerator::new);
 		pack.addProvider(ModWeaponAttributeGenerator::new);
 		pack.addProvider(ModSpellGenerator::new);
 		pack.addProvider(EnglishLangGenerator::new);
@@ -71,12 +72,119 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 				}
 				futures.add(DataProvider.writeToPath(writer, GSON.toJsonTree(json), pathResolver.resolveJson(weapon.id())));
 			}
+			for (var ranged : ModEquipment.RANGED_WEAPONS) {
+				if (ranged.weaponAttributesPreset == null || ranged.weaponAttributesPreset.isEmpty()) {
+					continue;
+				}
+				Map<String, Object> json = new LinkedHashMap<>();
+				json.put("parent", ranged.weaponAttributesPreset);
+				futures.add(DataProvider.writeToPath(writer, GSON.toJsonTree(json), pathResolver.resolveJson(ranged.id())));
+			}
 			return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
 		}
 
 		@Override
 		public String getName() {
 			return "More RPG Items Better Combat Weapon Attributes";
+		}
+	}
+
+	public static class ModRangedModelGenerator implements DataProvider {
+		private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+		private final FabricDataOutput dataOutput;
+
+		public ModRangedModelGenerator(FabricDataOutput dataOutput) {
+			this.dataOutput = dataOutput;
+		}
+
+		@Override
+		public CompletableFuture<?> run(DataWriter writer) {
+			var pathResolver = this.dataOutput.getResolver(DataOutput.OutputType.RESOURCE_PACK, "models/item");
+			var futures = new java.util.ArrayList<CompletableFuture<?>>();
+			for (var ranged : ModEquipment.RANGED_WEAPONS) {
+				String name = ranged.id().getPath();
+				boolean isCrossbow = ranged.category == Equipment.WeaponType.RAPID_CROSSBOW
+						|| ranged.category == Equipment.WeaponType.HEAVY_CROSSBOW;
+				boolean isHeavyCrossbow = ranged.category == Equipment.WeaponType.HEAVY_CROSSBOW;
+				String parent = isCrossbow ? "minecraft:item/crossbow" : "minecraft:item/bow";
+
+				var overrides = new java.util.ArrayList<Map<String, Object>>();
+				var suffixes = new java.util.ArrayList<String>();
+				if (isCrossbow) {
+					overrides.add(override(Map.of("pulling", 1), name + "_pulling_0"));
+					overrides.add(override(Map.of("pulling", 1, "pull", 0.58), name + "_pulling_1"));
+					overrides.add(override(Map.of("pulling", 1, "pull", 1.0), name + "_pulling_2"));
+					overrides.add(override(Map.of("charged", 1), name + "_arrow"));
+					overrides.add(override(Map.of("charged", 1, "firework", 1), name + "_firework"));
+					suffixes.addAll(java.util.List.of("pulling_0", "pulling_1", "pulling_2", "arrow", "firework"));
+				} else {
+					overrides.add(override(Map.of("pulling", 1), name + "_pulling_0"));
+					overrides.add(override(Map.of("pulling", 1, "pull", 0.65), name + "_pulling_1"));
+					overrides.add(override(Map.of("pulling", 1, "pull", 0.9), name + "_pulling_2"));
+					suffixes.addAll(java.util.List.of("pulling_0", "pulling_1", "pulling_2"));
+				}
+
+				Map<String, Object> baseModel = new LinkedHashMap<>();
+				baseModel.put("parent", parent);
+				baseModel.put("textures", Map.of("layer0", MoreRpgItem.MOD_ID + ":item/" + name));
+				if (!isCrossbow) {
+					baseModel.put("display", bowDisplay());
+				} else if (isHeavyCrossbow) {
+					baseModel.put("display", heavyCrossbowDisplay());
+				}
+				baseModel.put("overrides", overrides);
+				futures.add(DataProvider.writeToPath(writer, GSON.toJsonTree(baseModel), pathResolver.resolveJson(ranged.id())));
+
+				for (String suffix : suffixes) {
+					Map<String, Object> subModel = new LinkedHashMap<>();
+					subModel.put("parent", MoreRpgItem.MOD_ID + ":item/" + name);
+					subModel.put("textures", Map.of("layer0", MoreRpgItem.MOD_ID + ":item/" + name + "_" + suffix));
+					futures.add(DataProvider.writeToPath(
+							writer,
+							GSON.toJsonTree(subModel),
+							pathResolver.resolveJson(MoreRpgItem.id(name + "_" + suffix))
+					));
+				}
+			}
+			return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+		}
+
+		private static Map<String, Object> override(Map<String, Object> predicate, String modelPath) {
+			Map<String, Object> entry = new LinkedHashMap<>();
+			entry.put("predicate", predicate);
+			entry.put("model", MoreRpgItem.MOD_ID + ":item/" + modelPath);
+			return entry;
+		}
+
+		private static Map<String, Object> bowDisplay() {
+			Map<String, Object> display = new LinkedHashMap<>();
+			display.put("thirdperson_righthand", transform(new double[]{-80, 260, 50}, new double[]{-1, -2, 2.5}, new double[]{0.9, 0.9, 0.9}));
+			display.put("thirdperson_lefthand", transform(new double[]{-80, -280, -50}, new double[]{-1, -2, 2.5}, new double[]{0.9, 0.9, 0.9}));
+			display.put("firstperson_righthand", transform(new double[]{0, -90, 115}, new double[]{1.13, 3.2, 1.13}, new double[]{0.68, 0.68, 0.68}));
+			display.put("firstperson_lefthand", transform(new double[]{0, 90, -115}, new double[]{1.13, 3.2, 1.13}, new double[]{0.68, 0.68, 0.68}));
+			return display;
+		}
+
+		private static Map<String, Object> heavyCrossbowDisplay() {
+			Map<String, Object> display = new LinkedHashMap<>();
+			display.put("thirdperson_righthand", transform(new double[]{-90, 0, -60}, new double[]{2, 0.1, -3}, new double[]{1.2, 1.2, 1.2}));
+			display.put("thirdperson_lefthand", transform(new double[]{-90, 0, 30}, new double[]{2, 0.1, -3}, new double[]{1.2, 1.2, 1.2}));
+			display.put("firstperson_righthand", transform(new double[]{-90, 0, -55}, new double[]{1.13, 3.2, 1.13}, new double[]{0.68, 0.68, 0.68}));
+			display.put("firstperson_lefthand", transform(new double[]{-90, 0, 35}, new double[]{1.13, 3.2, 1.13}, new double[]{0.68, 0.68, 0.68}));
+			return display;
+		}
+
+		private static Map<String, Object> transform(double[] rotation, double[] translation, double[] scale) {
+			Map<String, Object> t = new LinkedHashMap<>();
+			t.put("rotation", rotation);
+			t.put("translation", translation);
+			t.put("scale", scale);
+			return t;
+		}
+
+		@Override
+		public String getName() {
+			return "More RPG Items Ranged Bow/Crossbow Models";
 		}
 	}
 
@@ -133,6 +241,12 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 
 			if (!ModEquipment.WEAPONS.isEmpty()) {
 				generateWeaponTags(ModEquipment.WEAPONS);
+			}
+			if (!ModEquipment.RANGED_WEAPONS.isEmpty()) {
+				var bowEntries = ModEquipment.RANGED_WEAPONS.stream()
+						.map(entry -> new RPGSeriesDataGen.BowEntry(entry.id(), entry.category, entry.lootProperties))
+						.toList();
+				generateBowTags(bowEntries);
 			}
 			if (!ModEquipment.ARMOR_SETS.isEmpty()) {
 				generateArmorTags(ModEquipment.ARMOR_SETS);
@@ -230,6 +344,30 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					builder.add(weapon.item().getTranslationKey(), weapon.translatedName());
 				}
 			}
+			for (var ranged : ModEquipment.RANGED_WEAPONS) {
+				if (ranged.item() != null && !ranged.translatedName().isEmpty()) {
+					builder.add(ranged.item().getTranslationKey(), ranged.translatedName());
+				}
+			}
+			builder.add("attribute.name.morerpgitem.armor_penetration", "Armor Penetration");
+			builder.add("attribute.name.morerpgitem.armor_penetration_percentage", "Armor Penetration %");
+			builder.add("message.morerpgitem.terminus_stacks", "Terminus Stacks: %s / %s");
+			builder.add(
+					vao.morerpgitem.item.ModRangedCrossbowItem.MORTAL_REMINDER_PASSIVE_KEY,
+					"Passive: Arrows inflict Incinerate and Bleed (0.2% of target Max Health per second for 10s, 15s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModRangedCrossbowItem.DOMINIKS_REGARDS_PASSIVE_KEY,
+					"Passive: Arrows pierce through 1 entity to hit the target behind it, with a 20% chance to fire an extra arrow."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModRangedBowItem.ECLIPING_BOW_PASSIVE_KEY,
+					"Passive: Every 5s, your next arrow flies at 175% speed (missing a Living Entity does not consume the empowered shot)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModRangedBowItem.TERMINUS_PASSIVE_KEY,
+					"Passive: Each arrow hit grants +0.5 Armor Penetration and +0.025 Arrow Velocity (max 20 stacks). Resets if you miss a Living Entity or do not shoot for 5s."
+			);
 			builder.add(
 					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
 					"Passive: Attacks deal 1% of the target's current Health as bonus damage (1s cooldown)."
@@ -379,6 +517,30 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					builder.add(weapon.item().getTranslationKey(), weapon.translatedName());
 				}
 			}
+			for (var ranged : ModEquipment.RANGED_WEAPONS) {
+				if (ranged.item() != null && !ranged.translatedName().isEmpty()) {
+					builder.add(ranged.item().getTranslationKey(), ranged.translatedName());
+				}
+			}
+			builder.add("attribute.name.morerpgitem.armor_penetration", "Xuyên Giáp");
+			builder.add("attribute.name.morerpgitem.armor_penetration_percentage", "Xuyên Giáp (%)");
+			builder.add("message.morerpgitem.terminus_stacks", "Cộng dồn Terminus: %s / %s");
+			builder.add(
+					vao.morerpgitem.item.ModRangedCrossbowItem.MORTAL_REMINDER_PASSIVE_KEY,
+					"Nội tại: Mũi tên gây hiệu ứng Truy Hồn và Chảy Máu (gây 0.2% Máu tối đa địch thành sát thương mỗi giây trong 10 giây, hồi chiêu 15 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModRangedCrossbowItem.DOMINIKS_REGARDS_PASSIVE_KEY,
+					"Nội tại: Mũi tên có thể xuyên qua 1 mục tiêu để đánh trúng kẻ địch phía sau, và có 20% tỷ lệ bắn thêm 1 mũi tên."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModRangedBowItem.ECLIPING_BOW_PASSIVE_KEY,
+					"Nội tại: Mũi tên đầu tiên bắn ra có tốc độ bay 175% (hồi chiêu 5 giây; bắn trượt mục tiêu sống sẽ không mất phát bắn cường hóa)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModRangedBowItem.TERMINUS_PASSIVE_KEY,
+					"Nội tại: Mỗi mũi tên trúng mục tiêu sống tăng 0.5 Xuyên Giáp và 0.025 tốc độ mũi tên (tối đa 20 lần). Đặt lại về 0 nếu không bắn trong 5 giây hoặc bắn trượt."
+			);
 			builder.add(
 					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh gây thêm 1% máu hiện tại của mục tiêu thành sát thương thêm (1 giây hồi)."

@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/ecliping_bow",
+  "textures": {
+    "layer0": "morerpgitem:item/ecliping_bow_pulling_2"
+  }
+}

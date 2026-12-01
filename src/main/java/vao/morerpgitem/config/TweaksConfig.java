@@ -798,4 +798,64 @@ public class TweaksConfig {
 	 * Inactivity window in seconds before Devil Handshake's stacks expire.
 	 */
 	public double devil_handshake_inactivity_seconds = 3.0;
+
+	/**
+	 * Fraction of target Max Health dealt per second by Mortal Reminder's Bleed (0.002 = 0.2%).
+	 */
+	public double mortal_reminder_bleed_max_health_percent = 0.002;
+
+	/**
+	 * Duration in seconds of Mortal Reminder's Bleed debuff.
+	 */
+	public double mortal_reminder_bleed_duration_seconds = 10.0;
+
+	/**
+	 * Cooldown in seconds for Mortal Reminder's Bleed application.
+	 */
+	public double mortal_reminder_bleed_cooldown_seconds = 15.0;
+
+	/**
+	 * Duration in seconds of Mortal Reminder's Incinerate debuff.
+	 */
+	public double mortal_reminder_incinerate_duration_seconds = 4.0;
+
+	/**
+	 * Velocity multiplier applied to Ecliping Bow's empowered arrow (1.75 = 175% speed).
+	 */
+	public double ecliping_bow_empowered_velocity_multiplier = 1.75;
+
+	/**
+	 * Cooldown in seconds for Ecliping Bow's empowered arrow after hitting a LivingEntity.
+	 */
+	public double ecliping_bow_cooldown_seconds = 5.0;
+
+	/**
+	 * Chance for Dominik's Regards to fire an extra arrow (0.20 = 20%).
+	 */
+	public double dominiks_regards_extra_arrow_chance = 0.20;
+
+	/**
+	 * Flat Armor Penetration gained per hit stack on Terminus.
+	 */
+	public double terminus_armor_pen_per_stack = 0.5;
+
+	/**
+	 * Arrow Velocity gained per hit stack on Terminus.
+	 */
+	public double terminus_velocity_per_stack = 0.025;
+
+	/**
+	 * Maximum stack count for Terminus.
+	 */
+	public int terminus_max_stacks = 20;
+
+	/**
+	 * Inactivity window in seconds before Terminus stacks reset to 0.
+	 */
+	public double terminus_inactivity_seconds = 5.0;
+
+	/**
+	 * Maximum lifetime in seconds for tracked empowered bow arrows before cleanup/removal.
+	 */
+	public double ranged_empowered_arrow_timeout_seconds = 10.0;
 }

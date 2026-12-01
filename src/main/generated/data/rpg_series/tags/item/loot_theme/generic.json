@@ -179,6 +179,22 @@
     {
       "id": "morerpgitem:eternity_belt",
       "required": false
+    },
+    {
+      "id": "morerpgitem:terminus",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:mortal_reminder",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:ecliping_bow",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:dominiks_regards",
+      "required": false
     }
   ]
 }

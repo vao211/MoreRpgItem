@@ -2,6 +2,7 @@ package vao.morerpgitem.item;
 
 import com.mrpg_lib.compat.spell_engine.MrpgLibSpells;
 import com.mrpg_lib.entity.attribute.MRPGCEntityAttributes;
+import net.fabric_extras.ranged_weapon.api.RangedConfig;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Items;
@@ -16,10 +17,13 @@ import net.spell_engine.rpg_series.config.WeaponConfig;
 import net.spell_engine.rpg_series.datagen.WeaponSkills;
 import net.spell_engine.rpg_series.item.Armor;
 import net.spell_engine.rpg_series.item.Equipment;
+import net.spell_engine.rpg_series.item.RangedWeapon;
 import net.spell_engine.rpg_series.item.Weapon;
 import net.spell_power.api.SpellPowerMechanics;
 import net.spell_power.api.SpellSchools;
 import vao.morerpgitem.MoreRpgItem;
+import vao.morerpgitem.config.RangedWeaponsConfig;
+import vao.morerpgitem.effect.ModAttributes;
 import vao.morerpgitem.effect.ModEffects;
 
 import java.util.ArrayList;
@@ -32,6 +36,7 @@ import java.util.Map;
  */
 public class ModEquipment {
 	public static final List<Weapon.Entry> WEAPONS = new ArrayList<>();
+	public static final List<RangedWeapon.Entry> RANGED_WEAPONS = new ArrayList<>();
 	public static final List<Armor.Entry> ARMOR_SETS = new ArrayList<>();
 	public static final Map<Identifier, Map<String, Object>> BETTER_COMBAT_ATTRIBUTE_OVERRIDES = new LinkedHashMap<>();
 
@@ -905,6 +910,96 @@ public class ModEquipment {
 		);
 	}
 
+	public static final RangedWeapon.Entry MORTAL_REMINDER = addRangedWeapon(
+			new RangedWeapon.Entry(
+					MoreRpgItem.id("mortal_reminder"),
+					Equipment.Tier.TIER_5,
+					(settings, config, repair) -> new ModRangedCrossbowItem(
+							settings, config, repair, ModRangedCrossbowItem.MORTAL_REMINDER_PASSIVE_KEY
+					),
+					new RangedConfig(12.0F, 0.25F, 1.0F).withAttribute(
+							ModAttributes.ARMOR_PENETRATION_PERCENTAGE_ID,
+							EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+							0.20
+					),
+					() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+					Equipment.WeaponType.RAPID_CROSSBOW
+			)
+					.spellContainer(SpellContainers.forRangedWeapon())
+					.translatedName("Mortal Reminder")
+					.loot(5, "generic")
+	);
+
+	public static final RangedWeapon.Entry DOMINIKS_REGARDS = addRangedWeapon(
+			new RangedWeapon.Entry(
+					MoreRpgItem.id("dominiks_regards"),
+					Equipment.Tier.TIER_5,
+					(settings, config, repair) -> new ModRangedCrossbowItem(
+							settings, config, repair, ModRangedCrossbowItem.DOMINIKS_REGARDS_PASSIVE_KEY
+					),
+					new RangedConfig(17.0F, 0.75F, 0.70F).withAttribute(
+							ModAttributes.ARMOR_PENETRATION_PERCENTAGE_ID,
+							EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+							0.30
+					),
+					() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+					Equipment.WeaponType.HEAVY_CROSSBOW
+			)
+					.spellContainer(SpellContainers.forRangedWeapon())
+					.translatedName("Dominik's Regards")
+					.loot(5, "generic")
+	);
+
+	public static final RangedWeapon.Entry ECLIPING_BOW = addRangedWeapon(
+			new RangedWeapon.Entry(
+					MoreRpgItem.id("ecliping_bow"),
+					Equipment.Tier.TIER_5,
+					(settings, config, repair) -> new ModRangedBowItem(
+							settings, config, repair, ModRangedBowItem.ECLIPING_BOW_PASSIVE_KEY
+					),
+					new RangedConfig(14.0F, 0.50F, 1.0F).withAttribute(
+							ModAttributes.ARMOR_PENETRATION_ID,
+							EntityAttributeModifier.Operation.ADD_VALUE,
+							5.0
+					),
+					() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+					Equipment.WeaponType.LONG_BOW
+			)
+					.spellContainer(SpellContainers.forRangedWeapon())
+					.translatedName("Ecliping Bow")
+					.loot(5, "generic")
+	);
+
+	public static final RangedWeapon.Entry TERMINUS = addRangedWeapon(
+			new RangedWeapon.Entry(
+					MoreRpgItem.id("terminus"),
+					Equipment.Tier.TIER_5,
+					(settings, config, repair) -> new ModRangedBowItem(
+							settings, config, repair, ModRangedBowItem.TERMINUS_PASSIVE_KEY
+					),
+					new RangedConfig(10.0F, 0.0F, 0.65F),
+					() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+					Equipment.WeaponType.SHORT_BOW
+			)
+					.spellContainer(SpellContainers.forRangedWeapon())
+					.translatedName("Terminus")
+					.loot(5, "generic")
+	);
+
+	public static RangedWeapon.Entry addRangedWeapon(RangedWeapon.Entry entry) {
+		RANGED_WEAPONS.add(entry);
+		return entry;
+	}
+
+	static {
+		MORTAL_REMINDER.rarity = Rarity.EPIC;
+		DOMINIKS_REGARDS.rarity = Rarity.EPIC;
+		DOMINIKS_REGARDS.weaponAttributesPreset = "bettercombat:crossbow_two_handed_heavy";
+		ECLIPING_BOW.rarity = Rarity.EPIC;
+		ECLIPING_BOW.weaponAttributesPreset = "bettercombat:bow_two_handed_heavy";
+		TERMINUS.rarity = Rarity.EPIC;
+	}
+
 	public static String resolveBetterCombatPreset(Weapon.Entry entry) {
 		if (entry.weaponAttributesPreset != null && !entry.weaponAttributesPreset.isEmpty()) {
 			return entry.weaponAttributesPreset.contains(":")
@@ -937,9 +1032,12 @@ public class ModEquipment {
 		return entry;
 	}
 
-	public static void register(ConfigFile.Equipment config) {
+	public static void register(ConfigFile.Equipment config, RangedWeaponsConfig rangedConfig) {
 		if (!WEAPONS.isEmpty()) {
 			Weapon.register(config.weapons, WEAPONS, ModItemGroup.WEAPONS_KEY);
+		}
+		if (!RANGED_WEAPONS.isEmpty()) {
+			RangedWeapon.register(rangedConfig.ranged_weapons, RANGED_WEAPONS, ModItemGroup.WEAPONS_KEY);
 		}
 		if (!ARMOR_SETS.isEmpty()) {
 			Armor.register(config.armor_sets, ARMOR_SETS, ModItemGroup.WEAPONS_KEY);

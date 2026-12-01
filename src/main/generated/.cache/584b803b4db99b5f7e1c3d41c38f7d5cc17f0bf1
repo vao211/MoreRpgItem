@@ -1,23 +1,27 @@
-// 1.21.1	2026-11-29T13:22:24.073896	More RPG Items/Tags for minecraft:item
-d96e20b19b5a02b564bbf9b055fafe783d55b67f data\rpg_series\tags\item\weapon_type\glaive.json
+// 1.21.1	2026-12-01T19:32:26.6040895	More RPG Items/Tags for minecraft:item
+ba17cb6202952a17b20e50b4044bc4b39463eaea data\rpg_series\tags\item\weapon_type\long_bow.json
 0f5ad42be5d7f1c739c72afd26f5fb62f59adc0b data\morerpgitem\tags\item\belts.json
 75bf2ce316af698818dd8c7de3c1e6e6cdbebae0 data\rpg_series\tags\item\weapon_type\spear.json
-ec8f487db2d3e26a030ba5d217e2ec8264050ba7 data\rpg_series\tags\item\loot_theme\generic.json
+d2f97e96e287e7ebe28916e9fb6715007d85fb93 data\rpg_series\tags\item\loot_tier\tier_5_weapons.json
+6fef35852cf972703fd0a2856ef00dbf717cb118 data\rpg_series\tags\item\loot_tier\tier_5_accessories.json
+bf261fbd4cf662e398779f2325f0e2b450299d5e data\rpg_series\tags\item\weapon_type\hammer.json
+7efb555b9899b101c41df4c873f63e1fe57e2c3c data\rpg_series\tags\item\weapon_type\mace.json
+5dac0a591f4b3383d9d7d22982937c6a751c5eba data\morerpgitem\tags\item\gloves.json
+40d7e4987c3307629752d8aa4b7f3c03751d3cef data\rpg_series\tags\item\weapon_type\rapid_crossbow.json
+40863a6f9427488b421fa8ea1933a3e23cfac308 data\morerpgitem\tags\item\backs.json
+d96e20b19b5a02b564bbf9b055fafe783d55b67f data\rpg_series\tags\item\weapon_type\glaive.json
+8e0ea954dd07c7f9621b707698ee9523feea1b13 data\rpg_series\tags\item\loot_theme\generic.json
 1fe116c11cc928bdd1780f67ff3a0759fd0500e2 data\rpg_series\tags\item\loot_tier\tier_4_relics.json
 5d8aa94994975f96665efe82c1ae17717853dccc data\rpg_series\tags\item\weapon_type\sickle.json
-142355ae93075f9c079d7a2aaf12f144e3c947c1 data\rpg_series\tags\item\loot_tier\tier_5_weapons.json
-6fef35852cf972703fd0a2856ef00dbf717cb118 data\rpg_series\tags\item\loot_tier\tier_5_accessories.json
 d6fbfafc2547b6334d2abb4b3ccb39193236989e data\rpg_series\tags\item\weapon_type\claymore.json
 88f57ff5fdd06983bbd847c073a6007273752d37 data\rpg_series\tags\item\weapon_type\dagger.json
-bf261fbd4cf662e398779f2325f0e2b450299d5e data\rpg_series\tags\item\weapon_type\hammer.json
+e9b0c236ca567f27288a332b67b22838eb65a22e data\rpg_series\tags\item\weapon_type\heavy_crossbow.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\morerpgitem\tags\item\rings.json
 6fef35852cf972703fd0a2856ef00dbf717cb118 data\morerpgitem\tags\item\hats.json
 6212fec07bc9e0261977774afe8340176f9927b1 data\rpg_series\tags\item\loot_tier\tier_3_accessories.json
-7efb555b9899b101c41df4c873f63e1fe57e2c3c data\rpg_series\tags\item\weapon_type\mace.json
-5dac0a591f4b3383d9d7d22982937c6a751c5eba data\morerpgitem\tags\item\gloves.json
+a42c54e7cafad1a0995e857671a8068ce8722751 data\rpg_series\tags\item\weapon_type\short_bow.json
 1fe116c11cc928bdd1780f67ff3a0759fd0500e2 data\morerpgitem\tags\item\relics.json
 028f997ac1127c63d30bad2a1cbc34847b53dec4 data\rpg_series\tags\item\weapon_type\double_axe.json
-40863a6f9427488b421fa8ea1933a3e23cfac308 data\morerpgitem\tags\item\backs.json
 6eb10ffc230653680246a5a1ef2ba144c57119bc data\rpg_series\tags\item\loot_tier\tier_4_accessories.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\morerpgitem\tags\item\necklaces.json
 117d4692f461f4222b24a4935aba6ef71978a024 data\rpg_series\tags\item\weapon_type\sword.json

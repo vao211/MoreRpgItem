@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/dominiks_regards",
+  "textures": {
+    "layer0": "morerpgitem:item/dominiks_regards_pulling_1"
+  }
+}

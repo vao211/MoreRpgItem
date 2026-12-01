@@ -1068,6 +1068,67 @@ public class ModEffects {
 	);
 
 	/**
+	 * Mortal Reminder bleed debuff ({@code morerpgitem:bleed}).
+	 * Deals 0.2% of the target's Max Health as damage every second.
+	 */
+	public static final Effects.Entry BLEED = add(
+			new Effects.Entry(
+					MoreRpgItem.id("bleed"),
+					"Bleed",
+					"Deals 0.2% of Max Health as damage every second.",
+					new BleedStatusEffect(StatusEffectCategory.HARMFUL, 0xB81D2B)
+			),
+			"Chảy Máu",
+			"Gây 0.2% Máu tối đa thành sát thương mỗi giây."
+	);
+
+	/**
+	 * Terminus stacking buff ({@code morerpgitem:terminus_focus}).
+	 * Grants +1 Armor Penetration and +0.025 Arrow Velocity per stack (up to 20 stacks).
+	 */
+	public static final Effects.Entry TERMINUS_FOCUS = add(
+			new Effects.Entry(
+					MoreRpgItem.id("terminus_focus"),
+					"Terminus Focus",
+					"Increases Armor Penetration and Arrow Velocity per stack.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x5CE6E0)
+			),
+			"Tập Trung Tận Thế",
+			"Tăng Xuyên Giáp và tốc độ mũi tên theo mỗi tầng cộng dồn."
+	);
+
+	private record TrackedBowArrow(
+			UUID shooterUuid,
+			net.minecraft.server.world.ServerWorld world,
+			long spawnTick,
+			boolean eclipingBow
+	) {
+	}
+
+	private static final Map<UUID, Long> MORTAL_REMINDER_BLEED_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> ECLIPING_BOW_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, TrackedBowArrow> ECLIPING_TRACKED_ARROWS = new ConcurrentHashMap<>();
+	private static final Map<UUID, TrackedBowArrow> TERMINUS_TRACKED_ARROWS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> TERMINUS_STACKS = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> TERMINUS_EXPIRES_AT = new ConcurrentHashMap<>();
+	private record PendingDominikArrow(
+			ServerWorld world,
+			UUID shooterUuid,
+			net.minecraft.item.ItemStack arrowStack,
+			net.minecraft.item.ItemStack weaponStack,
+			net.minecraft.util.math.Vec3d velocity,
+			double damage,
+			boolean critical,
+			long fireAtTick
+	) {
+	}
+
+	private static final java.util.Set<UUID> DOMINIK_BONUS_ARROWS = ConcurrentHashMap.newKeySet();
+	private static final java.util.List<PendingDominikArrow> PENDING_DOMINIK_ARROWS = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final Identifier TERMINUS_ARMOR_PEN_MODIFIER_ID = MoreRpgItem.id("terminus_armor_penetration");
+	private static final Identifier TERMINUS_VELOCITY_MODIFIER_ID = MoreRpgItem.id("terminus_arrow_velocity");
+
+	/**
 	 * Longinus Glaive stacking armor-reduction debuff ({@code morerpgitem:shatter}).
 	 * Reduces target Armor by 6% per stack (up to 5 stacks = -30%).
 	 */
@@ -1427,6 +1488,21 @@ public class ModEffects {
 	}
 
 	/**
+	 * Returns total magic Spell Power across all individual magic SpellSchools.
+	 */
+	public static double getTotalMagicSpellPower(LivingEntity entity) {
+		double totalSpellPower = 0.0;
+		for (SpellSchool school : SpellSchools.all()) {
+			if (school.archetype == SpellSchool.Archetype.MAGIC
+					&& school != SpellSchools.GENERIC
+					&& school.attributeEntry != null) {
+				totalSpellPower += Math.max(0.0, entity.getAttributeValue(school.attributeEntry));
+			}
+		}
+		return totalSpellPower;
+	}
+
+	/**
 	 * Updates Mage Armguard's dynamic Armor bonus equal to 10% of the sum of all magic Spell Power attributes.
 	 */
 	public static void updateMageArmguardArmor(LivingEntity entity, boolean equipped) {
@@ -1442,15 +1518,7 @@ public class ModEffects {
 			return;
 		}
 
-		double totalSpellPower = 0.0;
-		for (SpellSchool school : SpellSchools.all()) {
-			if (school.archetype == SpellSchool.Archetype.MAGIC
-					&& school != SpellSchools.GENERIC
-					&& school.attributeEntry != null) {
-				totalSpellPower += Math.max(0.0, entity.getAttributeValue(school.attributeEntry));
-			}
-		}
-
+		double totalSpellPower = getTotalMagicSpellPower(entity);
 		double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.mage_armguard_spell_power_to_armor_ratio);
 		double bonusArmor = Math.round(totalSpellPower * ratio * 100.0) / 100.0;
 
@@ -1652,25 +1720,307 @@ public class ModEffects {
 	}
 
 	/**
-	 * Returns effective target Armor after applying Rank Breaker's flat Armor Break penetration.
+	 * Returns effective target Armor after applying flat and percentage Armor Penetration
+	 * from {@link ModAttributes} and Rank Breaker's direct melee penetration.
 	 */
 	public static float getAdjustedArmorAfterPenetration(
 			net.minecraft.entity.damage.DamageSource source,
 			LivingEntity target,
 			float armor
 	) {
-		if (armor <= 0.0F || !source.isDirect()) {
+		boolean isProjectile = source.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity;
+		if (armor <= 0.0F || (!source.isDirect() && !isProjectile)) {
 			return armor;
 		}
 		if (!(source.getAttacker() instanceof LivingEntity attacker) || attacker == target) {
 			return armor;
 		}
+
+		double flatPen = attacker.getAttributeInstance(ModAttributes.ARMOR_PENETRATION) != null
+				? Math.max(0.0, attacker.getAttributeValue(ModAttributes.ARMOR_PENETRATION))
+				: 0.0;
 		var rankBreakerItem = vao.morerpgitem.item.ModEquipment.RANK_BREAKER.item();
-		if (rankBreakerItem == null || !attacker.getMainHandStack().isOf(rankBreakerItem)) {
-			return armor;
+		if (source.isDirect() && rankBreakerItem != null && attacker.getMainHandStack().isOf(rankBreakerItem)) {
+			flatPen += Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.rank_breaker_armor_penetration);
 		}
-		float penetration = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.rank_breaker_armor_penetration);
-		return Math.max(0.0F, armor - penetration);
+
+		double pctPen = attacker.getAttributeInstance(ModAttributes.ARMOR_PENETRATION_PERCENTAGE) != null
+				? Math.max(0.0, (attacker.getAttributeValue(ModAttributes.ARMOR_PENETRATION_PERCENTAGE) - 100.0) / 100.0)
+				: 0.0;
+
+		float afterPct = armor * Math.max(0.0F, 1.0F - Math.min(1.0F, (float) pctPen));
+		return Math.max(0.0F, afterPct - (float) flatPen);
+	}
+
+	/**
+	 * Handles projectile spawn effects for Dominik's Regards (pierce), Ecliping Bow (empowered 2x speed),
+	 * and Terminus (shot tracking).
+	 */
+	public static void onRangedProjectileSpawn(
+			net.minecraft.entity.projectile.PersistentProjectileEntity projectile,
+			net.minecraft.server.world.ServerWorld world
+	) {
+		var weaponStack = projectile.getWeaponStack();
+		if (weaponStack.isEmpty()) {
+			return;
+		}
+		var dominiksItem = vao.morerpgitem.item.ModEquipment.DOMINIKS_REGARDS.item();
+		if (dominiksItem != null && weaponStack.isOf(dominiksItem)) {
+			if (projectile.getPierceLevel() < 1) {
+				((vao.morerpgitem.mixin.PersistentProjectileEntityAccessor) projectile).morerpgitem$setPierceLevel((byte) 1);
+			}
+			if (!DOMINIK_BONUS_ARROWS.remove(projectile.getUuid())
+					&& projectile.getOwner() instanceof LivingEntity shooter) {
+				double extraChance = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.dominiks_regards_extra_arrow_chance);
+				if (world.random.nextFloat() < extraChance) {
+					PENDING_DOMINIK_ARROWS.add(new PendingDominikArrow(
+							world,
+							shooter.getUuid(),
+							projectile.getItemStack().copy(),
+							weaponStack.copy(),
+							projectile.getVelocity(),
+							projectile.getDamage(),
+							projectile.isCritical(),
+							world.getTime() + 4L
+					));
+				}
+			}
+		}
+		if (!(projectile.getOwner() instanceof LivingEntity shooter)) {
+			return;
+		}
+		long now = world.getTime();
+		var eclipingItem = vao.morerpgitem.item.ModEquipment.ECLIPING_BOW.item();
+		if (eclipingItem != null
+				&& weaponStack.isOf(eclipingItem)
+				&& !ECLIPING_TRACKED_ARROWS.containsKey(projectile.getUuid())
+				&& now >= ECLIPING_BOW_COOLDOWN_UNTIL.getOrDefault(shooter.getUuid(), 0L)) {
+			double speedMult = Math.max(1.0, MoreRpgItem.TWEAKS_CONFIG.value.ecliping_bow_empowered_velocity_multiplier);
+			if (speedMult > 1.0) {
+				projectile.setVelocity(projectile.getVelocity().multiply(speedMult));
+				projectile.velocityModified = true;
+			}
+			ECLIPING_TRACKED_ARROWS.put(projectile.getUuid(), new TrackedBowArrow(shooter.getUuid(), world, now, true));
+		}
+
+		var terminusItem = vao.morerpgitem.item.ModEquipment.TERMINUS.item();
+		if (terminusItem != null && weaponStack.isOf(terminusItem)) {
+			long inactivityTicks = Math.max(20L, Math.round(Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.terminus_inactivity_seconds) * 20.0));
+			TERMINUS_EXPIRES_AT.put(shooter.getUuid(), now + inactivityTicks);
+			TERMINUS_TRACKED_ARROWS.put(projectile.getUuid(), new TrackedBowArrow(shooter.getUuid(), world, now, false));
+		}
+	}
+
+	/**
+	 * Applies Mortal Reminder, Ecliping Bow, and Terminus on-hit LivingEntity effects.
+	 */
+	public static void applyRangedArrowOnHitEffects(
+			LivingEntity attacker,
+			LivingEntity target,
+			net.minecraft.entity.projectile.PersistentProjectileEntity projectile
+	) {
+		if (attacker.getWorld().isClient() || !attacker.isAlive() || !target.isAlive()) {
+			return;
+		}
+		var weaponStack = projectile.getWeaponStack();
+		long now = attacker.getWorld().getTime();
+
+		var mortalReminderItem = vao.morerpgitem.item.ModEquipment.MORTAL_REMINDER.item();
+		if (mortalReminderItem != null && weaponStack.isOf(mortalReminderItem)) {
+			float incinerateSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.mortal_reminder_incinerate_duration_seconds);
+			applyHarmfulEffect(INCINERATE, target, attacker, incinerateSec);
+
+			long readyAt = MORTAL_REMINDER_BLEED_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			if (now >= readyAt) {
+				float bleedSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.mortal_reminder_bleed_duration_seconds);
+				double bleedCdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.mortal_reminder_bleed_cooldown_seconds);
+				if (applyHarmfulEffect(BLEED, target, attacker, bleedSec) && bleedCdSec > 0.0) {
+					MORTAL_REMINDER_BLEED_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(bleedCdSec * 20.0)));
+				}
+			}
+		}
+
+		if (ECLIPING_TRACKED_ARROWS.remove(projectile.getUuid()) != null) {
+			double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.ecliping_bow_cooldown_seconds);
+			if (cdSec > 0.0) {
+				ECLIPING_BOW_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+			}
+			ECLIPING_TRACKED_ARROWS.entrySet().removeIf(e -> e.getValue().shooterUuid().equals(attacker.getUuid()));
+		}
+
+		if (TERMINUS_TRACKED_ARROWS.remove(projectile.getUuid()) != null) {
+			int maxStacks = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.terminus_max_stacks);
+			int nextStacks = Math.min(maxStacks, TERMINUS_STACKS.getOrDefault(attacker.getUuid(), 0) + 1);
+			TERMINUS_STACKS.put(attacker.getUuid(), nextStacks);
+			long inactivityTicks = Math.max(20L, Math.round(Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.terminus_inactivity_seconds) * 20.0));
+			TERMINUS_EXPIRES_AT.put(attacker.getUuid(), now + inactivityTicks);
+			updateTerminusBuffModifiers(attacker, nextStacks);
+			if (attacker instanceof net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
+				serverPlayer.sendMessage(
+						net.minecraft.text.Text.translatable("message.morerpgitem.terminus_stacks", nextStacks, maxStacks),
+						true
+				);
+			}
+		}
+	}
+
+	/**
+	 * Cleans up tracked empowered arrows when unloaded without hitting a LivingEntity.
+	 */
+	public static void onRangedProjectileUnload(Entity entity) {
+		if (!(entity instanceof net.minecraft.entity.projectile.PersistentProjectileEntity)) {
+			return;
+		}
+		UUID arrowId = entity.getUuid();
+		ECLIPING_TRACKED_ARROWS.remove(arrowId);
+		TrackedBowArrow missedTerminus = TERMINUS_TRACKED_ARROWS.remove(arrowId);
+		if (missedTerminus != null) {
+			resetTerminusStacks(missedTerminus.world().getServer(), missedTerminus.shooterUuid());
+		}
+	}
+
+	/**
+	 * Discards any tracked empowered arrows and clears Terminus stacks when a player disconnects.
+	 */
+	public static void onPlayerDisconnectRangedCleanup(net.minecraft.server.network.ServerPlayerEntity player) {
+		UUID playerUuid = player.getUuid();
+		discardTrackedArrowsForPlayer(ECLIPING_TRACKED_ARROWS, playerUuid);
+		discardTrackedArrowsForPlayer(TERMINUS_TRACKED_ARROWS, playerUuid);
+		TERMINUS_STACKS.remove(playerUuid);
+		TERMINUS_EXPIRES_AT.remove(playerUuid);
+		updateTerminusBuffModifiers(player, 0);
+	}
+
+	private static void discardTrackedArrowsForPlayer(Map<UUID, TrackedBowArrow> map, UUID playerUuid) {
+		for (var entry : List.copyOf(map.entrySet())) {
+			if (entry.getValue().shooterUuid().equals(playerUuid)) {
+				map.remove(entry.getKey());
+				Entity arrow = entry.getValue().world().getEntity(entry.getKey());
+				if (arrow != null && !arrow.isRemoved()) {
+					arrow.discard();
+				}
+			}
+		}
+	}
+
+	private static void resetTerminusStacks(@Nullable MinecraftServer server, UUID shooterUuid) {
+		TERMINUS_STACKS.remove(shooterUuid);
+		TERMINUS_EXPIRES_AT.remove(shooterUuid);
+		if (server != null) {
+			var player = server.getPlayerManager().getPlayer(shooterUuid);
+			if (player != null) {
+				updateTerminusBuffModifiers(player, 0);
+			}
+		}
+	}
+
+	private static void updateTerminusBuffModifiers(LivingEntity entity, int stacks) {
+		if (entity.getWorld().isClient()) {
+			return;
+		}
+		boolean active = stacks > 0 && entity.isAlive();
+		double armorPen = active ? stacks * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.terminus_armor_pen_per_stack) : 0.0;
+		double velocityBonus = active ? stacks * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.terminus_velocity_per_stack) : 0.0;
+		setTemporaryAttributeModifier(
+				entity,
+				ModAttributes.ARMOR_PENETRATION,
+				TERMINUS_ARMOR_PEN_MODIFIER_ID,
+				armorPen,
+				EntityAttributeModifier.Operation.ADD_VALUE,
+				active
+		);
+		if (EntityAttributes_RangedWeapon.VELOCITY.entry != null) {
+			setTemporaryAttributeModifier(
+					entity,
+					EntityAttributes_RangedWeapon.VELOCITY.entry,
+					TERMINUS_VELOCITY_MODIFIER_ID,
+					velocityBonus,
+					EntityAttributeModifier.Operation.ADD_VALUE,
+					active
+			);
+		}
+		if (TERMINUS_FOCUS.entry != null) {
+			if (active) {
+				long now = entity.getWorld().getTime();
+				long expiresAt = TERMINUS_EXPIRES_AT.getOrDefault(entity.getUuid(), now + 100L);
+				int remainingTicks = Math.max(20, (int) (expiresAt - now));
+				entity.addStatusEffect(
+						new StatusEffectInstance(TERMINUS_FOCUS.entry, remainingTicks, Math.max(0, stacks - 1), false, false, true),
+						entity
+				);
+			} else {
+				entity.removeStatusEffect(TERMINUS_FOCUS.entry);
+			}
+		}
+	}
+
+	private static void tickTrackedRangedArrows(MinecraftServer server) {
+		for (var pending : PENDING_DOMINIK_ARROWS) {
+			if (pending.world().getTime() < pending.fireAtTick()) {
+				continue;
+			}
+			PENDING_DOMINIK_ARROWS.remove(pending);
+			if (pending.world().getEntity(pending.shooterUuid()) instanceof LivingEntity shooter && shooter.isAlive()) {
+				var extra = new net.minecraft.entity.projectile.ArrowEntity(pending.world(), shooter, pending.arrowStack(), pending.weaponStack());
+				extra.setPosition(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
+				var vel = pending.velocity();
+				extra.setVelocity(vel.x, vel.y, vel.z, (float) vel.length(), 2.0F);
+				extra.setDamage(pending.damage());
+				extra.setCritical(pending.critical());
+				extra.pickupType = net.minecraft.entity.projectile.PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
+				((vao.morerpgitem.mixin.PersistentProjectileEntityAccessor) extra).morerpgitem$setPierceLevel((byte) 1);
+				DOMINIK_BONUS_ARROWS.add(extra.getUuid());
+				pending.world().spawnEntity(extra);
+				pending.world().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+						net.minecraft.sound.SoundEvents.ITEM_CROSSBOW_SHOOT, shooter.getSoundCategory(), 1.0F, 1.0F);
+			}
+		}
+		long timeoutTicks = Math.max(20L, Math.round(Math.max(1.0, MoreRpgItem.TWEAKS_CONFIG.value.ranged_empowered_arrow_timeout_seconds) * 20.0));
+
+		for (var entry : List.copyOf(ECLIPING_TRACKED_ARROWS.entrySet())) {
+			UUID arrowId = entry.getKey();
+			TrackedBowArrow tracked = entry.getValue();
+			var shooter = server.getPlayerManager().getPlayer(tracked.shooterUuid());
+			Entity entity = tracked.world().getEntity(arrowId);
+			if (entity == null || !entity.isAlive() || entity.isRemoved()) {
+				ECLIPING_TRACKED_ARROWS.remove(arrowId);
+				continue;
+			}
+			if (entity instanceof net.minecraft.entity.projectile.PersistentProjectileEntity proj) {
+				boolean timedOut = tracked.world().getTime() - tracked.spawnTick() >= timeoutTicks;
+				boolean inGround = ((vao.morerpgitem.mixin.PersistentProjectileEntityAccessor) proj).morerpgitem$isInGround();
+				if (shooter == null || !shooter.isAlive() || timedOut) {
+					ECLIPING_TRACKED_ARROWS.remove(arrowId);
+					proj.discard();
+				} else if (inGround) {
+					ECLIPING_TRACKED_ARROWS.remove(arrowId);
+				}
+			}
+		}
+
+		for (var entry : List.copyOf(TERMINUS_TRACKED_ARROWS.entrySet())) {
+			UUID arrowId = entry.getKey();
+			TrackedBowArrow tracked = entry.getValue();
+			var shooter = server.getPlayerManager().getPlayer(tracked.shooterUuid());
+			Entity entity = tracked.world().getEntity(arrowId);
+			if (entity == null || !entity.isAlive() || entity.isRemoved()) {
+				TERMINUS_TRACKED_ARROWS.remove(arrowId);
+				resetTerminusStacks(server, tracked.shooterUuid());
+				continue;
+			}
+			if (entity instanceof net.minecraft.entity.projectile.PersistentProjectileEntity proj) {
+				boolean timedOut = tracked.world().getTime() - tracked.spawnTick() >= timeoutTicks;
+				boolean inGround = ((vao.morerpgitem.mixin.PersistentProjectileEntityAccessor) proj).morerpgitem$isInGround();
+				if (shooter == null || !shooter.isAlive() || timedOut) {
+					TERMINUS_TRACKED_ARROWS.remove(arrowId);
+					proj.discard();
+					resetTerminusStacks(server, tracked.shooterUuid());
+				} else if (inGround) {
+					TERMINUS_TRACKED_ARROWS.remove(arrowId);
+					resetTerminusStacks(server, tracked.shooterUuid());
+				}
+			}
+		}
 	}
 
 	/**
@@ -2624,6 +2974,7 @@ public class ModEffects {
 	 * Synchronizes dynamic held-weapon passives and expires timed weapon shields/counters for all online players.
 	 */
 	public static void tickServerWeaponPassives(MinecraftServer server) {
+		tickTrackedRangedArrows(server);
 		var phantomDancerItem = vao.morerpgitem.item.ModEquipment.PHANTOM_DANCER.item();
 		var umbralGlaiveItem = vao.morerpgitem.item.ModEquipment.UMBRAL_GLAIVE.item();
 		var blackHoleItem = vao.morerpgitem.item.ModEquipment.BLACK_HOLE_GAUNTLET.item();
@@ -2632,6 +2983,15 @@ public class ModEffects {
 		for (var player : server.getPlayerManager().getPlayerList()) {
 			updatePhantomDancerModifiers(player, isHoldingWeapon(player, phantomDancerItem));
 			updateUmbralGlaiveModifiers(player, isHoldingWeapon(player, umbralGlaiveItem));
+			int terminusStacks = TERMINUS_STACKS.getOrDefault(player.getUuid(), 0);
+			if (terminusStacks > 0) {
+				long expiresAt = TERMINUS_EXPIRES_AT.getOrDefault(player.getUuid(), 0L);
+				if (!player.isAlive() || player.getWorld().getTime() >= expiresAt) {
+					resetTerminusStacks(server, player.getUuid());
+				} else {
+					updateTerminusBuffModifiers(player, terminusStacks);
+				}
+			}
 			if (!isHoldingWeapon(player, blackHoleItem)) {
 				BLACK_HOLE_GAUNTLET_HIT_COUNTS.remove(player.getUuid());
 			}
