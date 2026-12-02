@@ -62,6 +62,10 @@ public class MoreRpgItem implements ModInitializer {
 			"ranged_v1", new RangedWeaponsConfig()
 	).builder().setDirectory(MOD_ID).sanitize(true).build();
 
+	public static final ConfigManager<ConfigFile.Shields> SHIELDS_CONFIG = new ConfigManager<>(
+			"shields_v1", new ConfigFile.Shields()
+	).builder().setDirectory(MOD_ID).sanitize(true).build();
+
 	public static final ConfigManager<ConfigFile.Effects> EFFECT_CONFIG = new ConfigManager<>(
 			"effects_v1", new ConfigFile.Effects()
 	).builder().setDirectory(MOD_ID).sanitize(true).build();
@@ -82,6 +86,7 @@ public class MoreRpgItem implements ModInitializer {
 		JEWELRY_CONFIG.refresh();
 		EQUIPMENT_CONFIG.refresh();
 		RANGED_EQUIPMENT_CONFIG.refresh();
+		SHIELDS_CONFIG.refresh();
 		EFFECT_CONFIG.refresh();
 		LOOT_CONFIG.refresh();
 
@@ -100,9 +105,10 @@ public class MoreRpgItem implements ModInitializer {
 		ModJewelry.register(JEWELRY_CONFIG.value.items, ignoreRequiredMods);
 		JEWELRY_CONFIG.save();
 
-		ModEquipment.register(EQUIPMENT_CONFIG.value, RANGED_EQUIPMENT_CONFIG.value);
+		ModEquipment.register(EQUIPMENT_CONFIG.value, RANGED_EQUIPMENT_CONFIG.value, SHIELDS_CONFIG.value);
 		EQUIPMENT_CONFIG.save();
 		RANGED_EQUIPMENT_CONFIG.save();
+		SHIELDS_CONFIG.save();
 
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			if (entity instanceof PersistentProjectileEntity projectile) {

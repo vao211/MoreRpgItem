@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Custom melee spell weapon item supporting a localized passive tooltip line and held aura ticks.
  */
-public class FafnirRedSwordItem extends SpellSwordItem {
+public class FafnirRedSwordItem extends SpellSwordItem implements PassiveTooltipHelper.Provider {
 	public static final String PASSIVE_TRANSLATION_KEY = "item.morerpgitem.fafnir_red_sword.passive";
 	public static final String LONGINUS_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.longinus_glaive.passive";
 	public static final String DINISTER_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.the_dinister.passive";
@@ -78,10 +78,7 @@ public class FafnirRedSwordItem extends SpellSwordItem {
 	}
 
 	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		super.appendTooltip(stack, context, tooltip, type);
-		if (this.passiveTranslationKey != null && !this.passiveTranslationKey.isEmpty()) {
-			tooltip.add(Text.translatable(this.passiveTranslationKey).formatted(Formatting.DARK_GREEN));
-		}
+	public String getPassiveTranslationKey() {
+		return this.passiveTranslationKey;
 	}
 }

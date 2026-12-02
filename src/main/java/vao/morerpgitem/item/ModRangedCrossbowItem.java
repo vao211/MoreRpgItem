@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 /**
  * Custom crossbow item supporting localized passive descriptions.
  */
-public class ModRangedCrossbowItem extends CustomCrossbow {
+public class ModRangedCrossbowItem extends CustomCrossbow implements PassiveTooltipHelper.Provider {
 	public static final String MORTAL_REMINDER_PASSIVE_KEY = "item.morerpgitem.mortal_reminder.passive";
 	public static final String DOMINIKS_REGARDS_PASSIVE_KEY = "item.morerpgitem.dominiks_regards.passive";
 
@@ -31,10 +31,7 @@ public class ModRangedCrossbowItem extends CustomCrossbow {
 	}
 
 	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		super.appendTooltip(stack, context, tooltip, type);
-		if (this.passiveTranslationKey != null && !this.passiveTranslationKey.isEmpty()) {
-			tooltip.add(Text.translatable(this.passiveTranslationKey).formatted(Formatting.DARK_GREEN));
-		}
+	public String getPassiveTranslationKey() {
+		return this.passiveTranslationKey;
 	}
 }

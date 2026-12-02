@@ -1,0 +1,15 @@
+{
+  "parent": "morerpgitem:item/arsenal_shield_3d",
+  "textures": {
+    "0": "morerpgitem:item/celestial_guard_shield",
+    "particle": "morerpgitem:item/celestial_guard_shield"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "morerpgitem:item/celestial_guard_shield_blocking"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "morerpgitem:item/arsenal_shield_3d",
+  "textures": {
+    "0": "morerpgitem:item/wildfire_genesis_shield",
+    "particle": "morerpgitem:item/wildfire_genesis_shield"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "morerpgitem:item/wildfire_genesis_shield_blocking"
+    }
+  ]
+}

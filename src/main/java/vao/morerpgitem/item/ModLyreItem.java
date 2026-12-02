@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * Custom Bard-style Lyre weapon extending {@link StaffItem} with localized passive descriptions.
  */
-public class ModLyreItem extends StaffItem {
+public class ModLyreItem extends StaffItem implements PassiveTooltipHelper.Provider {
 	public static final String LYRE_OF_BURNING_SUN_PASSIVE_KEY = "item.morerpgitem.lyre_of_burning_sun.passive";
 	public static final String LYRE_OF_CHAOS_PASSIVE_KEY = "item.morerpgitem.lyre_of_chaos.passive";
 	public static final String LUTE_OF_DESTRUCTION_PASSIVE_KEY = "item.morerpgitem.lute_of_destruction.passive";
@@ -30,10 +30,7 @@ public class ModLyreItem extends StaffItem {
 	}
 
 	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		super.appendTooltip(stack, context, tooltip, type);
-		if (this.passiveTranslationKey != null && !this.passiveTranslationKey.isEmpty()) {
-			tooltip.add(Text.translatable(this.passiveTranslationKey).formatted(Formatting.DARK_GREEN));
-		}
+	public String getPassiveTranslationKey() {
+		return this.passiveTranslationKey;
 	}
 }

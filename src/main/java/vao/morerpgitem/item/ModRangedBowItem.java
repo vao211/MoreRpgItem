@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 /**
  * Custom bow item with localized passive tooltips.
  */
-public class ModRangedBowItem extends CustomBow {
+public class ModRangedBowItem extends CustomBow implements PassiveTooltipHelper.Provider {
 	public static final String ECLIPING_BOW_PASSIVE_KEY = "item.morerpgitem.ecliping_bow.passive";
 	public static final String TERMINUS_PASSIVE_KEY = "item.morerpgitem.terminus.passive";
 
@@ -31,10 +31,7 @@ public class ModRangedBowItem extends CustomBow {
 	}
 
 	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		super.appendTooltip(stack, context, tooltip, type);
-		if (this.passiveTranslationKey != null && !this.passiveTranslationKey.isEmpty()) {
-			tooltip.add(Text.translatable(this.passiveTranslationKey).formatted(Formatting.DARK_GREEN));
-		}
+	public String getPassiveTranslationKey() {
+		return this.passiveTranslationKey;
 	}
 }

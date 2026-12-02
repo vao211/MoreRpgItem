@@ -19,6 +19,8 @@ import net.spell_engine.rpg_series.datagen.WeaponSkills;
 import net.spell_engine.rpg_series.item.Armor;
 import net.spell_engine.rpg_series.item.Equipment;
 import net.spell_engine.rpg_series.item.RangedWeapon;
+import net.spell_engine.rpg_series.item.Shield;
+import net.spell_engine.rpg_series.item.Shields;
 import net.spell_engine.rpg_series.item.Weapon;
 import net.spell_power.api.SpellPowerMechanics;
 import net.spell_power.api.SpellSchools;
@@ -38,7 +40,9 @@ import java.util.Map;
 public class ModEquipment {
 	public static final List<Weapon.Entry> WEAPONS = new ArrayList<>();
 	public static final List<RangedWeapon.Entry> RANGED_WEAPONS = new ArrayList<>();
+	public static final List<Shield.Entry> SHIELDS = new ArrayList<>();
 	public static final List<Armor.Entry> ARMOR_SETS = new ArrayList<>();
+	private static final Map<Identifier, String> SHIELD_PASSIVE_KEYS = new LinkedHashMap<>();
 	public static final Map<Identifier, Map<String, Object>> BETTER_COMBAT_ATTRIBUTE_OVERRIDES = new LinkedHashMap<>();
 
 	public static final Weapon.Entry FAFNIR_RED_SWORD = addWeapon(
@@ -1389,6 +1393,48 @@ public class ModEquipment {
 		VENOMINAGA_HARP_CROSSBOW.rarity = Rarity.EPIC;
 	}
 
+	public static final Shield.Entry RADIANT_SHIELD = addShield(
+			Shields.create(
+							MoreRpgItem.MOD_ID,
+							"radiant_shield",
+							Equipment.Tier.TIER_5,
+							() -> Ingredient.ofItems(Items.GOLD_INGOT),
+							List.of(Shields.toughness(3.0F), Shields.health(7.0F)),
+							net.minecraft.sound.SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND
+					)
+					.translatedName("Radiant")
+					.rarity(Rarity.EPIC),
+			ModShieldItem.RADIANT_SHIELD_PASSIVE_KEY
+	);
+
+	public static final Shield.Entry WILDFIRE_GENESIS_SHIELD = addShield(
+			Shields.create(
+							MoreRpgItem.MOD_ID,
+							"wildfire_genesis_shield",
+							Equipment.Tier.TIER_5,
+							() -> Ingredient.ofItems(Items.BLAZE_ROD),
+							List.of(Shields.toughness(3.0F), Shields.health(7.0F)),
+							net.minecraft.sound.SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE
+					)
+					.translatedName("WildFire Genesis")
+					.rarity(Rarity.EPIC),
+			ModShieldItem.WILDFIRE_GENESIS_SHIELD_PASSIVE_KEY
+	);
+
+	public static final Shield.Entry CELESTIAL_GUARD_SHIELD = addShield(
+			Shields.create(
+							MoreRpgItem.MOD_ID,
+							"celestial_guard_shield",
+							Equipment.Tier.TIER_5,
+							() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+							List.of(Shields.toughness(3.0F), Shields.health(7.0F)),
+							net.minecraft.sound.SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE
+					)
+					.translatedName("Celestial Guard")
+					.rarity(Rarity.EPIC),
+			ModShieldItem.CELESTIAL_GUARD_SHIELD_PASSIVE_KEY
+	);
+
 	public static String resolveBetterCombatPreset(Weapon.Entry entry) {
 		if (entry.weaponAttributesPreset != null && !entry.weaponAttributesPreset.isEmpty()) {
 			return entry.weaponAttributesPreset.contains(":")
@@ -1416,17 +1462,36 @@ public class ModEquipment {
 		return entry;
 	}
 
+	public static Shield.Entry addShield(Shield.Entry entry, String passiveKey) {
+		SHIELDS.add(entry);
+		SHIELD_PASSIVE_KEYS.put(entry.id(), passiveKey);
+		return entry;
+	}
+
 	public static Armor.Entry addArmorSet(Armor.Entry entry) {
 		ARMOR_SETS.add(entry);
 		return entry;
 	}
 
-	public static void register(ConfigFile.Equipment config, RangedWeaponsConfig rangedConfig) {
+	public static void register(
+			ConfigFile.Equipment config,
+			RangedWeaponsConfig rangedConfig,
+			ConfigFile.Shields shieldsConfig
+	) {
 		if (!WEAPONS.isEmpty()) {
 			Weapon.register(config.weapons, WEAPONS, ModItemGroup.WEAPONS_KEY);
 		}
 		if (!RANGED_WEAPONS.isEmpty()) {
 			RangedWeapon.register(rangedConfig.ranged_weapons, RANGED_WEAPONS, ModItemGroup.WEAPONS_KEY);
+		}
+		for (var shield : SHIELDS) {
+			String passiveKey = SHIELD_PASSIVE_KEYS.get(shield.id());
+			Shield.register(
+					shieldsConfig.shields,
+					List.of(shield),
+					ModItemGroup.WEAPONS_KEY,
+					(sound, repair, mods, settings) -> new ModShieldItem(sound, repair, mods, settings, passiveKey)
+			);
 		}
 		if (!ARMOR_SETS.isEmpty()) {
 			Armor.register(config.armor_sets, ARMOR_SETS, ModItemGroup.WEAPONS_KEY);

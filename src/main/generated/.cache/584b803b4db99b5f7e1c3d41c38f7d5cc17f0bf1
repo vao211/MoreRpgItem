@@ -1,15 +1,16 @@
-// 1.21.1	2026-12-02T13:36:55.4038528	More RPG Items/Tags for minecraft:item
+// 1.21.1	2026-12-02T18:42:20.7729879	More RPG Items/Tags for minecraft:item
 ba17cb6202952a17b20e50b4044bc4b39463eaea data\rpg_series\tags\item\weapon_type\long_bow.json
 0f5ad42be5d7f1c739c72afd26f5fb62f59adc0b data\morerpgitem\tags\item\belts.json
 75bf2ce316af698818dd8c7de3c1e6e6cdbebae0 data\rpg_series\tags\item\weapon_type\spear.json
 7565b4826a617a49166de530ef72a5a24a93ec91 data\rpg_series\tags\item\weapon_type\damage_staff.json
 a7f2beaeaccf3cd16777e76825f7f197a45357bc data\bards_rpg\tags\item\lyres.json
-aa95568ea0385e3032b6578bc64c6262b22bc39c data\rpg_series\tags\item\loot_tier\tier_5_weapons.json
+8b74509b2c745706ade0ea97f4f432d18994112e data\rpg_series\tags\item\loot_tier\tier_5_weapons.json
 6fef35852cf972703fd0a2856ef00dbf717cb118 data\rpg_series\tags\item\loot_tier\tier_5_accessories.json
 5fcd7a1408cb106d14125fc695e224d6ae845dd2 data\bards_rpg\tags\item\two_mode_instrument.json
 bbe3636ed8fe56b41febf8f0813ab0cb7ad2dd3a data\rpg_series\tags\item\weapon_type\healing_staff.json
 bf261fbd4cf662e398779f2325f0e2b450299d5e data\rpg_series\tags\item\weapon_type\hammer.json
 655b25829a0591b48ca76a752aa20f22cb5fed3f data\bards_rpg\tags\item\lutes.json
+9acc4b28898b44b873cb83fffc0058e9738f9383 data\rpg_series\tags\item\weapon_type\shield.json
 7efb555b9899b101c41df4c873f63e1fe57e2c3c data\rpg_series\tags\item\weapon_type\mace.json
 5dac0a591f4b3383d9d7d22982937c6a751c5eba data\morerpgitem\tags\item\gloves.json
 c5b22892d0a8c8e24b9f46bdef8011a503614f85 data\rpg_series\tags\item\weapon_type\rapid_crossbow.json

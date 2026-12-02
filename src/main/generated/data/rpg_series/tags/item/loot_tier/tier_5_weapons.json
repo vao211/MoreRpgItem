@@ -167,6 +167,18 @@
     {
       "id": "morerpgitem:inferno_harp_crossbow",
       "required": false
+    },
+    {
+      "id": "morerpgitem:wildfire_genesis_shield",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:radiant_shield",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:celestial_guard_shield",
+      "required": false
     }
   ]
 }

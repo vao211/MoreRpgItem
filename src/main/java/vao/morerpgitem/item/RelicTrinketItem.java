@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Base Trinket item for RPG Series Relics supporting passive Trinket slot attributes
  * and active/passive Spell Engine spell containers.
  */
-public class RelicTrinketItem extends TrinketItem {
+public class RelicTrinketItem extends TrinketItem implements PassiveTooltipHelper.Provider {
 	private static final Set<UUID> PENDING_COURAGE_ABSORPTION = ConcurrentHashMap.newKeySet();
 	private AttributeModifiersComponent customAttributes = AttributeModifiersComponent.builder().build();
 	@Nullable
@@ -51,11 +51,9 @@ public class RelicTrinketItem extends TrinketItem {
 	}
 
 	@Override
-	public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-		super.appendTooltip(stack, context, tooltip, type);
-		if (this.passiveDescriptionKey != null && !this.passiveDescriptionKey.isEmpty()) {
-			tooltip.add(Text.translatable(this.passiveDescriptionKey).formatted(Formatting.DARK_GREEN));
-		}
+	@Nullable
+	public String getPassiveTranslationKey() {
+		return this.passiveDescriptionKey;
 	}
 
 	@Override

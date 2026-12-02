@@ -31,6 +31,22 @@ public class MoreRpgItemClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		var afterSpellsPhase = MoreRpgItem.id("after_spell_tooltip");
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(
+				net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE,
+				afterSpellsPhase
+		);
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register(
+				afterSpellsPhase,
+				(stack, tooltipContext, tooltipType, lines) -> {
+					if (stack.getItem() instanceof vao.morerpgitem.item.PassiveTooltipHelper.Provider provider) {
+						String passiveKey = provider.getPassiveTranslationKey();
+						if (passiveKey != null && !passiveKey.isEmpty()) {
+							appendSpellEngineStylePassiveTooltip(lines, passiveKey);
+						}
+					}
+				}
+		);
 		ModelLoadingPlugin.register(context -> context.addModels(
 				BLACK_HOLE_GUI_MODEL,
 				DEVIL_HANDSHAKE_GUI_MODEL,
@@ -39,6 +55,16 @@ public class MoreRpgItemClient implements ClientModInitializer {
 				LUTE_OF_DESTRUCTION_3D_MODEL,
 				LUTE_OF_HEAVEN_3D_MODEL
 		));
+		for (var shield : vao.morerpgitem.item.ModEquipment.SHIELDS) {
+			if (shield.item() != null) {
+				net.minecraft.client.item.ModelPredicateProviderRegistry.register(
+						shield.item(),
+						Identifier.ofVanilla("blocking"),
+						(stack, world, entity, seed) ->
+								entity != null && entity.isUsingItem() && entity.getActiveItem() == stack ? 1.0F : 0.0F
+				);
+			}
+		}
 		ClientPlayNetworking.registerGlobalReceiver(
 				ModGameRules.FriendlyFireSyncPayload.ID,
 				(payload, context) -> ModGameRules.setClientFriendlyFire(payload.enabled())
@@ -115,5 +141,59 @@ public class MoreRpgItemClient implements ClientModInitializer {
 										.speed(0.06F, 0.10F))
 				).withFrequency(5)
 		);
+	}
+
+	private static void appendSpellEngineStylePassiveTooltip(java.util.List<net.minecraft.text.Text> tooltip, String passiveKey) {
+		var keybinding = net.spell_engine.client.input.Keybindings.tooltip_details;
+		if (keybinding.isUnbound()) {
+			keybinding = net.spell_engine.client.input.Keybindings.bypass_spell_hotbar;
+		}
+		boolean showDetails = net.spell_engine.client.SpellEngineClient.config.alwaysShowFullTooltip
+				|| (!keybinding.isUnbound() && isKeybindingPressedInGui(keybinding));
+
+		int holdHintIndex = -1;
+		for (int i = tooltip.size() - 1; i >= 0; i--) {
+			if (tooltip.get(i).getContent() instanceof net.minecraft.text.TranslatableTextContent translatable
+					&& "spell.tooltip.hold_for_details".equals(translatable.getKey())) {
+				holdHintIndex = i;
+				break;
+			}
+		}
+
+		var passiveLines = new java.util.ArrayList<net.minecraft.text.Text>();
+		passiveLines.add(net.minecraft.text.Text.translatable("spell.tooltip.container.list.passives")
+				.formatted(net.minecraft.util.Formatting.GRAY));
+		passiveLines.add(net.minecraft.text.Text.literal(" ")
+				.append(net.minecraft.text.Text.translatable(passiveKey + ".name")
+						.formatted(net.minecraft.util.Formatting.GRAY, net.minecraft.util.Formatting.BOLD)));
+		if (showDetails) {
+			passiveLines.add(net.minecraft.text.Text.literal("  ")
+					.append(net.minecraft.text.Text.translatable(passiveKey))
+					.formatted(net.minecraft.util.Formatting.DARK_GREEN));
+		}
+
+		if (holdHintIndex >= 0) {
+			tooltip.addAll(holdHintIndex, passiveLines);
+		} else {
+			if (!showDetails && !keybinding.isUnbound()) {
+				passiveLines.add(net.minecraft.text.Text.translatable(
+								"spell.tooltip.hold_for_details",
+								keybinding.getBoundKeyLocalizedText())
+						.formatted(net.minecraft.util.Formatting.DARK_GRAY));
+			}
+			tooltip.addAll(passiveLines);
+		}
+	}
+
+	private static boolean isKeybindingPressedInGui(net.minecraft.client.option.KeyBinding keybinding) {
+		var client = MinecraftClient.getInstance();
+		if (client == null || client.getWindow() == null) {
+			return false;
+		}
+		var boundKey = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(keybinding);
+		if (boundKey.getCategory() == net.minecraft.client.util.InputUtil.Type.MOUSE) {
+			return org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), boundKey.getCode()) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+		}
+		return net.minecraft.client.util.InputUtil.isKeyPressed(client.getWindow().getHandle(), boundKey.getCode());
 	}
 }

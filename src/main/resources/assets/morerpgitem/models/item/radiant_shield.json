@@ -1,0 +1,15 @@
+{
+  "parent": "morerpgitem:item/arsenal_shield_3d",
+  "textures": {
+    "0": "morerpgitem:item/radiant_shield",
+    "particle": "morerpgitem:item/radiant_shield"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "morerpgitem:item/radiant_shield_blocking"
+    }
+  ]
+}

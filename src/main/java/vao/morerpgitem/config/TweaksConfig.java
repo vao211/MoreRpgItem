@@ -1107,4 +1107,19 @@ public class TweaksConfig {
 	public double gaia_power_water_proc_chance = 0.20;
 	public double gaia_power_water_duration_seconds = 5.0;
 	public double gaia_power_water_cooldown_seconds = 20.0;
+
+	public double radiant_shield_block_proc_chance = 0.30;
+	public double radiant_shield_duration_seconds = 5.0;
+	public double radiant_shield_cooldown_seconds = 10.0;
+	public double radiant_shield_radius_blocks = 4.0;
+
+	public double wildfire_genesis_shield_block_proc_chance = 0.30;
+	public double wildfire_genesis_shield_duration_seconds = 5.0;
+	public double wildfire_genesis_shield_cooldown_seconds = 10.0;
+	public double wildfire_genesis_shield_radius_blocks = 4.0;
+
+	public double celestial_guard_shield_block_proc_chance = 0.30;
+	public double celestial_guard_shield_duration_seconds = 5.0;
+	public double celestial_guard_shield_cooldown_seconds = 10.0;
+	public double celestial_guard_shield_radius_blocks = 4.0;
 }

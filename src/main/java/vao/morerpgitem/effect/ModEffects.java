@@ -1648,6 +1648,65 @@ public class ModEffects {
 			"Tăng 20% tốc độ thi triển phép."
 	);
 
+	public static final Effects.Entry RADIANT_SLOW_ATK = add(
+			new Effects.Entry(
+					MoreRpgItem.id("radiant_slow_atk"),
+					"Dazzled Strike",
+					"Reduces Attack Speed by 20%.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0x8FA8FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ATTACK_SPEED.getIdAsString(),
+									-0.20F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Chói Mắt",
+			"Giảm 20% tốc độ đánh."
+	);
+
+	public static final Effects.Entry RADIANT_VITALITY = add(
+			new Effects.Entry(
+					MoreRpgItem.id("radiant_vitality"),
+					"Radiant Vitality",
+					"Increases healing received by 10%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xFFE678),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellEngineAttributes.HEALING_TAKEN.id.toString(),
+									0.10F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Hào Quang Sinh Lực",
+			"Tăng 10% khả năng hồi phục."
+	);
+
+	public static final Effects.Entry CELESTIAL_BULWARK = add(
+			new Effects.Entry(
+					MoreRpgItem.id("celestial_bulwark"),
+					"Celestial Bulwark",
+					"Grants +3 Armor Toughness and reduces damage taken by 25%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xFFD04A),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ARMOR_TOUGHNESS.getIdAsString(),
+									3.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							),
+							new AttributeModifier(
+									SpellEngineAttributes.DAMAGE_TAKEN.id.toString(),
+									-0.25F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Pháo Đài Thiên Giới",
+			"Tăng 3 Độ Cứng Giáp và giảm 25% sát thương nhận vào."
+	);
+
 	private static final Map<UUID, Long> LUTE_OF_DESTRUCTION_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> LUTE_OF_DESTRUCTION_LAST_ROLL_TICK = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> LUTE_OF_DESTRUCTION_PROC_TICK = new ConcurrentHashMap<>();
@@ -1675,6 +1734,9 @@ public class ModEffects {
 	private static final Map<UUID, Long> GAIA_WATER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> GAIA_WATER_LAST_ROLL_TICK = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> GAIA_WATER_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> RADIANT_SHIELD_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> WILDFIRE_GENESIS_SHIELD_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> CELESTIAL_GUARD_SHIELD_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Identifier SERAPH_MAX_ABSORPTION_MODIFIER_ID = MoreRpgItem.id("seraphs_embrace_absorption");
 	private record ActiveSeraphShield(ServerWorld world, long expireTick, float bonusAbsorption) {
 	}
@@ -3933,6 +3995,9 @@ public class ModEffects {
 		GAIA_WATER_COOLDOWN_UNTIL.clear();
 		GAIA_WATER_LAST_ROLL_TICK.clear();
 		GAIA_WATER_PROC_TICK.clear();
+		RADIANT_SHIELD_COOLDOWN_UNTIL.clear();
+		WILDFIRE_GENESIS_SHIELD_COOLDOWN_UNTIL.clear();
+		CELESTIAL_GUARD_SHIELD_COOLDOWN_UNTIL.clear();
 		SERAPH_ACTIVE_SHIELDS.clear();
 		PENDING_BLACKFIRE_BURNS.clear();
 		LUTE_PROC_IN_PROGRESS.clear();
@@ -4298,6 +4363,98 @@ public class ModEffects {
 			burn.nextTickAt = now + 20L;
 			if (burn.remainingSeconds <= 0) {
 				PENDING_BLACKFIRE_BURNS.remove(burn);
+			}
+		}
+	}
+
+	/**
+	 * Handles shield-block passives for Radiant, WildFire Genesis, and Celestial Guard.
+	 */
+	public static void onShieldBlock(LivingEntity defender, net.minecraft.item.ItemStack activeShield, DamageSource source) {
+		if (!(defender.getWorld() instanceof ServerWorld serverWorld)
+				|| !defender.isAlive()
+				|| activeShield == null
+				|| activeShield.isEmpty()) {
+			return;
+		}
+		long now = serverWorld.getTime();
+		UUID defenderUuid = defender.getUuid();
+
+		var radiantItem = vao.morerpgitem.item.ModEquipment.RADIANT_SHIELD.item();
+		if (radiantItem != null && activeShield.isOf(radiantItem)) {
+			long readyAt = RADIANT_SHIELD_COOLDOWN_UNTIL.getOrDefault(defenderUuid, 0L);
+			double chance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.radiant_shield_block_proc_chance, 0.0, 1.0);
+			if (now >= readyAt && chance > 0.0 && serverWorld.random.nextDouble() < chance) {
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.radiant_shield_cooldown_seconds);
+				if (cdSec > 0.0) {
+					RADIANT_SHIELD_COOLDOWN_UNTIL.put(defenderUuid, now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				float durSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.radiant_shield_duration_seconds);
+				double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.radiant_shield_radius_blocks);
+				if (source != null
+						&& source.getAttacker() instanceof LivingEntity attacker
+						&& attacker.isAlive()
+						&& attacker != defender
+						&& isHarmfulEffectAllowed(defender, attacker)) {
+					applyHarmfulEffect(RADIANT_SLOW_ATK, attacker, defender, durSec);
+				}
+				for (LivingEntity ally : ModSpells.collectHelpfulTargets(serverWorld, defender, radius, radius)) {
+					applyBeneficialEffect(RADIANT_VITALITY, ally, defender, durSec);
+				}
+				spawnHarpAuraParticles(serverWorld, defender, radius, ParticleTypes.END_ROD, ParticleTypes.HEART);
+			}
+			return;
+		}
+
+		var wildfireItem = vao.morerpgitem.item.ModEquipment.WILDFIRE_GENESIS_SHIELD.item();
+		if (wildfireItem != null && activeShield.isOf(wildfireItem)) {
+			long readyAt = WILDFIRE_GENESIS_SHIELD_COOLDOWN_UNTIL.getOrDefault(defenderUuid, 0L);
+			double chance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.wildfire_genesis_shield_block_proc_chance, 0.0, 1.0);
+			if (now >= readyAt && chance > 0.0 && serverWorld.random.nextDouble() < chance) {
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.wildfire_genesis_shield_cooldown_seconds);
+				if (cdSec > 0.0) {
+					WILDFIRE_GENESIS_SHIELD_COOLDOWN_UNTIL.put(defenderUuid, now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				float durSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.wildfire_genesis_shield_duration_seconds);
+				int durTicks = Math.max(1, Math.round(durSec * 20.0F));
+				double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.wildfire_genesis_shield_radius_blocks);
+				for (LivingEntity ally : ModSpells.collectHelpfulTargets(serverWorld, defender, radius, radius)) {
+					ally.addStatusEffect(new StatusEffectInstance(
+							net.minecraft.entity.effect.StatusEffects.STRENGTH,
+							durTicks,
+							1,
+							false,
+							true,
+							true
+					), defender);
+				}
+				if (source != null
+						&& source.getAttacker() instanceof LivingEntity attacker
+						&& attacker.isAlive()
+						&& attacker != defender
+						&& isHarmfulEffectAllowed(defender, attacker)) {
+					applyHarmfulEffect(INCINERATE, attacker, defender, durSec);
+				}
+				spawnHarpAuraParticles(serverWorld, defender, radius, ParticleTypes.FLAME, ParticleTypes.SOUL_FIRE_FLAME);
+			}
+			return;
+		}
+
+		var celestialItem = vao.morerpgitem.item.ModEquipment.CELESTIAL_GUARD_SHIELD.item();
+		if (celestialItem != null && activeShield.isOf(celestialItem)) {
+			long readyAt = CELESTIAL_GUARD_SHIELD_COOLDOWN_UNTIL.getOrDefault(defenderUuid, 0L);
+			double chance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.celestial_guard_shield_block_proc_chance, 0.0, 1.0);
+			if (now >= readyAt && chance > 0.0 && serverWorld.random.nextDouble() < chance) {
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.celestial_guard_shield_cooldown_seconds);
+				if (cdSec > 0.0) {
+					CELESTIAL_GUARD_SHIELD_COOLDOWN_UNTIL.put(defenderUuid, now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				float durSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.celestial_guard_shield_duration_seconds);
+				double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.celestial_guard_shield_radius_blocks);
+				for (LivingEntity ally : ModSpells.collectHelpfulTargets(serverWorld, defender, radius, radius)) {
+					applyBeneficialEffect(CELESTIAL_BULWARK, ally, defender, durSec);
+				}
+				spawnHarpAuraParticles(serverWorld, defender, radius, ParticleTypes.ELECTRIC_SPARK, ParticleTypes.ENCHANT);
 			}
 		}
 	}

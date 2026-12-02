@@ -13,6 +13,7 @@ import net.spell_engine.rpg_series.datagen.WeaponSkills;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vao.morerpgitem.effect.ModAttributes;
 import vao.morerpgitem.effect.ModEffects;
@@ -51,6 +52,24 @@ public abstract class LivingEntityCombatDamageMixin {
 		float adjustedArmor = ModEffects.getAdjustedArmorAfterPenetration(damageSource, wearEntity, armor);
 		return original.call(wearEntity, damageAmount, damageSource, adjustedArmor, armorToughness);
 	}
+	@Inject(
+			method = "damage",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/entity/LivingEntity;damageShield(F)V"
+			)
+	)
+	private void morerpgitem$onShieldBlockedDamage(
+			DamageSource source,
+			float amount,
+			CallbackInfoReturnable<Boolean> cir
+	) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (!self.getWorld().isClient()) {
+			ModEffects.onShieldBlock(self, self.getActiveItem(), source);
+		}
+	}
+
 	@Inject(method = "modifyAppliedDamage", at = @At("RETURN"), cancellable = true)
 	private void morerpgitem$applyCombatDamageModifiersAndOnHitEffects(
 			DamageSource source,

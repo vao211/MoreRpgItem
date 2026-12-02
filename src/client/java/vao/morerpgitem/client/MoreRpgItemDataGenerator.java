@@ -249,6 +249,12 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 						.toList();
 				generateBowTags(bowEntries);
 			}
+			if (!ModEquipment.SHIELDS.isEmpty()) {
+				var shieldEntries = ModEquipment.SHIELDS.stream()
+						.map(entry -> new RPGSeriesDataGen.ShieldEntry(entry.id(), entry.lootProperties))
+						.toList();
+				generateShieldTags(shieldEntries);
+			}
 			if (!ModEquipment.ARMOR_SETS.isEmpty()) {
 				generateArmorTags(ModEquipment.ARMOR_SETS);
 			}
@@ -416,6 +422,116 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		}
 	}
 
+	private record PassiveName(String en, String vi) {
+	}
+
+	private static final Map<String, PassiveName> PASSIVE_NAMES = Map.ofEntries(
+			// Relics
+			Map.entry("item.morerpgitem.iceborn_gauntlet.passive", new PassiveName("Glacial Grasp", "Băng Giá Trói Buộc")),
+			Map.entry("item.morerpgitem.gaunbow_companion.passive", new PassiveName("Critical Overdrive", "Quá Tải Chí Mạng")),
+			Map.entry("item.morerpgitem.mage_armguard.passive", new PassiveName("Arcane Aegis", "Hộ Giáp Pháp Thuật")),
+			Map.entry("item.morerpgitem.diadem_of_song.passive", new PassiveName("Resonant Aria", "Giai Điệu Hồi Sinh")),
+			Map.entry("item.morerpgitem.diadem_of_guardian.passive", new PassiveName("Bulwark Stride", "Bước Chân Hộ Vệ")),
+			Map.entry("item.morerpgitem.eternity_belt.passive", new PassiveName("Chrono Revival", "Tái Sinh Vĩnh Hằng")),
+			// Melee Weapons
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY, new PassiveName("Dragon's Rend", "Long Trảo Xé Máu")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY, new PassiveName("Armor Shatter", "Phá Giáp Liên Hoàn")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY, new PassiveName("Aegis Dispel", "Hộ Thuẫn Hóa Giải")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Armor Piercing", "Xuyên Phá Giáp Trụ")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY, new PassiveName("Sanctified Swiftness", "Tốc Hành Thánh Ân")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY, new PassiveName("Soul Bounty", "Ấn Tróc Nã")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY, new PassiveName("Permafrost Strike", "Băng Chùy Nặng Nề")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Boarding Party", "Phá Thành Chấn Động")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY, new PassiveName("Ever Rising Moon", "Nguyệt Thực Dâng Trào")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY, new PassiveName("Spectral Waltz", "Vũ Điệu Ma Ảnh")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY, new PassiveName("Lightshield Strike", "Thiên Kích Chí Mạng")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY, new PassiveName("Bane of the Undead", "Ám Ảnh Diệt Vong")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY, new PassiveName("Grim Execution", "Lưỡi Hái Hành Quyết")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Soul Siphon", "Hấp Thụ Tinh Hoa")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY, new PassiveName("Soulrend", "Thu Hoạch Màn Đêm")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY, new PassiveName("Cleave", "Chém Lan")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY, new PassiveName("Chivalrous Grace", "Phong Thái Hiệp Sĩ")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY, new PassiveName("Measured Thrust", "Kiếm Pháp Chuẩn Mực")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Thirsting Slash", "Huyết Trảm Cuồng Bạo")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Halting Shockwave", "Phản Kích Xung Kích")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Savagery", "Cuồng Nộ Dã Thú")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY, new PassiveName("Glacial Tempo", "Nhịp Điệu Băng Hà")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Carve", "Rìu Đen Phá Giáp")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY, new PassiveName("Ravenous Cleave", "Huyết Xà Chém Lan")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY, new PassiveName("Singularity Burst", "Bùng Nổ Hố Đen")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY, new PassiveName("Infernal Pact", "Khế Ước Tốc Độ")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY, new PassiveName("Jackal's Judgment", "Phán Quyết Thần Chết")),
+			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY, new PassiveName("Ascension of Osiris", "Thăng Hoa Vĩnh Cửu")),
+			// Lyres, Lutes & Staffs
+			Map.entry(vao.morerpgitem.item.ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY, new PassiveName("Solar Hymn", "Khúc Ca Thái Dương")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY, new PassiveName("Discordant Grace", "Giai Điệu Hỗn Mang")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY, new PassiveName("Tempest Chord", "Hợp Âm Bão Tố")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY, new PassiveName("Celestial Meteor", "Thiên Thạch Giáng Lâm")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY, new PassiveName("Blackfire Brand", "Dấu Ấn Hắc Hỏa")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY, new PassiveName("Seraphic Blessing", "Thánh Ân Sấm Sét")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY, new PassiveName("Winter's Gale", "Cuồng Phong Băng Giá")),
+			Map.entry(vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY, new PassiveName("Elemental Harmony", "Cộng Hưởng Tự Nhiên")),
+			// Ranged Weapons
+			Map.entry(vao.morerpgitem.item.ModRangedCrossbowItem.MORTAL_REMINDER_PASSIVE_KEY, new PassiveName("Mortal Wounds", "Lời Nhắc Tử Thần")),
+			Map.entry(vao.morerpgitem.item.ModRangedCrossbowItem.DOMINIKS_REGARDS_PASSIVE_KEY, new PassiveName("Giant Slayer", "Xuyên Thấu Kép")),
+			Map.entry(vao.morerpgitem.item.ModRangedBowItem.ECLIPING_BOW_PASSIVE_KEY, new PassiveName("Moonshot", "Nguyệt Tiễn Siêu Tốc")),
+			Map.entry(vao.morerpgitem.item.ModRangedBowItem.TERMINUS_PASSIVE_KEY, new PassiveName("Shadow & Light", "Ánh Sáng Và Bóng Tối")),
+			Map.entry(vao.morerpgitem.item.ModHarpCrossbowItem.INFERNO_HARP_CROSSBOW_PASSIVE_KEY, new PassiveName("Infernal Cadence", "Nhịp Điệu Địa Ngục")),
+			Map.entry(vao.morerpgitem.item.ModHarpCrossbowItem.VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY, new PassiveName("Venomous Nocturne", "Dạ Khúc Kịch Độc")),
+			// Shields
+			Map.entry(vao.morerpgitem.item.ModShieldItem.RADIANT_SHIELD_PASSIVE_KEY, new PassiveName("Radiant Bastion", "Thành Trì Quang Huy")),
+			Map.entry(vao.morerpgitem.item.ModShieldItem.WILDFIRE_GENESIS_SHIELD_PASSIVE_KEY, new PassiveName("Wildfire Retaliation", "Ngọn Lửa Khởi Nguyên")),
+			Map.entry(vao.morerpgitem.item.ModShieldItem.CELESTIAL_GUARD_SHIELD_PASSIVE_KEY, new PassiveName("Celestial Aegis", "Hộ Thuẫn Thiên Giới"))
+	);
+
+	private static final Map<String, String> WEAPON_NAMES_VI = Map.ofEntries(
+			Map.entry("fafnir_red_sword", "Huyết Kiếm Fafnir"),
+			Map.entry("longinus_glaive", "Thương Longinus"),
+			Map.entry("the_dinister", "Thanh Kiếm Dinister"),
+			Map.entry("rank_breaker", "Đại Kiếm Phá Giáp"),
+			Map.entry("clave_santi", "Thánh Kiếm Clave Santi"),
+			Map.entry("curse_of_death", "Lưỡi Kiếm Tử Nguyền"),
+			Map.entry("frost_hammer", "Băng Chùy"),
+			Map.entry("hullbreaker", "Chùy Phá Thành"),
+			Map.entry("eclipse", "Nhật Nguyệt Kiếm"),
+			Map.entry("phantom_dancer", "Song Đao Ma Ảnh"),
+			Map.entry("sundered_sky", "Thương Xé Trời"),
+			Map.entry("umbral_glaive", "Ám Nguyệt Đao"),
+			Map.entry("death_sickle", "Lưỡi Hái Tử Thần"),
+			Map.entry("essence_reaver", "Lưỡi Hái Tinh Hoa"),
+			Map.entry("night_harvester", "Lưỡi Hái Màn Đêm"),
+			Map.entry("tiamat", "Rìu Tiamat"),
+			Map.entry("gallant_rapier", "Kiếm Liễu Hào Hoa"),
+			Map.entry("disciplined_rapier", "Kiếm Liễu Kỷ Luật"),
+			Map.entry("gore_drinker", "Huyết Ẩm Phủ"),
+			Map.entry("stripe_breaker", "Chùy Phản Kích"),
+			Map.entry("gnoll_cleaver", "Đao Cuồng Nộ Gnoll"),
+			Map.entry("hyoga_edge", "Băng Kiếm Hyoga"),
+			Map.entry("black_cleaver", "Rìu Đen"),
+			Map.entry("ravenous_hydra", "Rìu Mãng Xà"),
+			Map.entry("black_hole_gauntlet", "Găng Tay Hố Đen"),
+			Map.entry("devil_handshake", "Cái Bắt Tay Của Quỷ"),
+			Map.entry("lyre_of_burning_sun", "Đàn Lyre Thái Dương"),
+			Map.entry("lyre_of_chaos", "Đàn Lyre Hỗn Mang"),
+			Map.entry("anubis_sword", "Thần Kiếm Anubis"),
+			Map.entry("osiris_sword", "Thần Kiếm Osiris"),
+			Map.entry("lute_of_destruction", "Đàn Lute Hủy Diệt"),
+			Map.entry("lute_of_heaven", "Đàn Lute Thiên Giới"),
+			Map.entry("blackfire_torch", "Đuốc Hắc Hỏa"),
+			Map.entry("seraphs_embrace", "Vòng Tay Thiên Sứ"),
+			Map.entry("blizzard_rod", "Trượng Bão Tuyết"),
+			Map.entry("gaia_power", "Quyền Trượng Gaia"),
+			Map.entry("mortal_reminder", "Nỏ Lời Nhắc Tử Vong"),
+			Map.entry("dominiks_regards", "Nỏ Thiện Ý Dominik"),
+			Map.entry("ecliping_bow", "Cung Nguyệt Thực"),
+			Map.entry("terminus", "Cung Terminus"),
+			Map.entry("inferno_harp_crossbow", "Nỏ Đàn Hỏa Ngục"),
+			Map.entry("venominaga_harp_crossbow", "Nỏ Đàn Độc Xà"),
+			Map.entry("radiant_shield", "Khiên Quang Huy Radiant"),
+			Map.entry("wildfire_genesis_shield", "Khiên Khởi Nguyên Hỏa Ngục"),
+			Map.entry("celestial_guard_shield", "Khiên Thiên Giới")
+	);
+
 	public static class EnglishLangGenerator extends FabricLanguageProvider {
 		protected EnglishLangGenerator(FabricDataOutput dataOutput, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
 			super(dataOutput, "en_us", registryLookup);
@@ -425,6 +541,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		public void generateTranslations(RegistryWrapper.WrapperLookup wrapperLookup, TranslationBuilder builder) {
 			builder.add(ModItemGroup.TRANSLATION_KEY, "More RPG Items");
 			builder.add(ModItemGroup.WEAPONS_TRANSLATION_KEY, "More RPG Weapons");
+			PASSIVE_NAMES.forEach((key, name) -> builder.add(key + ".name", name.en()));
 			builder.add("gamerule." + ModGameRules.FRIENDLY_FIRE_NAME, "Friendly Fire");
 			builder.add(
 					"gamerule." + ModGameRules.FRIENDLY_FIRE_NAME + ".description",
@@ -450,6 +567,11 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			for (var ranged : ModEquipment.RANGED_WEAPONS) {
 				if (ranged.item() != null && !ranged.translatedName().isEmpty()) {
 					builder.add(ranged.item().getTranslationKey(), ranged.translatedName());
+				}
+			}
+			for (var shield : ModEquipment.SHIELDS) {
+				if (shield.item() != null && !shield.translatedName().isEmpty()) {
+					builder.add(shield.item().getTranslationKey(), shield.translatedName());
 				}
 			}
 			builder.add("attribute.name.morerpgitem.armor_penetration", "Armor Penetration");
@@ -510,6 +632,18 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(
 					vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY,
 					"Passive: Earth damage has a 20% chance to inflict Poison III and Softened for 5s (20s CD). Water damage has a 20% chance to grant +20% Spell Haste for 5s, knock targets back 3 blocks, and inflict Weakness III for 5s (20s CD)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModShieldItem.RADIANT_SHIELD_PASSIVE_KEY,
+					"Passive: On shield block, 30% chance to reduce the attacker's Attack Speed by 20% and increase healing received by +10% for you and allies within 4x4 for 5s (10s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModShieldItem.WILDFIRE_GENESIS_SHIELD_PASSIVE_KEY,
+					"Passive: On shield block, 30% chance to grant Strength II to you and allies within 4x4 and inflict Incinerate on the attacker for 5s (10s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModShieldItem.CELESTIAL_GUARD_SHIELD_PASSIVE_KEY,
+					"Passive: On shield block, 30% chance to grant +3 Armor Toughness and 25% Damage Reduction to you and allies within 4x4 for 5s (10s cooldown)."
 			);
 			builder.add(
 					vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
@@ -646,6 +780,9 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		public void generateTranslations(RegistryWrapper.WrapperLookup wrapperLookup, TranslationBuilder builder) {
 			builder.add(ModItemGroup.TRANSLATION_KEY, "Vật Phẩm RPG");
 			builder.add(ModItemGroup.WEAPONS_TRANSLATION_KEY, "Vũ Khí RPG");
+			builder.add("spell.tooltip.container.list.passives", "Nội tại:");
+			builder.add("spell.tooltip.hold_for_details", "[%1$s] để xem chi tiết");
+			PASSIVE_NAMES.forEach((key, name) -> builder.add(key + ".name", name.vi()));
 			builder.add("gamerule." + ModGameRules.FRIENDLY_FIRE_NAME, "Sát Thương Đồng Đội (Friendly Fire)");
 			builder.add(
 					"gamerule." + ModGameRules.FRIENDLY_FIRE_NAME + ".description",
@@ -665,12 +802,17 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 
 			for (var weapon : ModEquipment.WEAPONS) {
 				if (weapon.item() != null && !weapon.translatedName().isEmpty()) {
-					builder.add(weapon.item().getTranslationKey(), weapon.translatedName());
+					builder.add(weapon.item().getTranslationKey(), WEAPON_NAMES_VI.getOrDefault(weapon.id().getPath(), weapon.translatedName()));
 				}
 			}
 			for (var ranged : ModEquipment.RANGED_WEAPONS) {
 				if (ranged.item() != null && !ranged.translatedName().isEmpty()) {
-					builder.add(ranged.item().getTranslationKey(), ranged.translatedName());
+					builder.add(ranged.item().getTranslationKey(), WEAPON_NAMES_VI.getOrDefault(ranged.id().getPath(), ranged.translatedName()));
+				}
+			}
+			for (var shield : ModEquipment.SHIELDS) {
+				if (shield.item() != null && !shield.translatedName().isEmpty()) {
+					builder.add(shield.item().getTranslationKey(), WEAPON_NAMES_VI.getOrDefault(shield.id().getPath(), shield.translatedName()));
 				}
 			}
 			builder.add("attribute.name.morerpgitem.armor_penetration", "Xuyên Giáp");
@@ -735,6 +877,18 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(
 					vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY,
 					"Nội tại: Sát thương Earth có 20% gây Độc 3 và Làm Mềm mục tiêu trong 5 giây (CD: 20 giây). Sát thương Water có 20% nhận +20% Spell Haste trong 5 giây, đẩy lùi mục tiêu 3 block và gây Yếu đuối 3 trong 5 giây (CD: 20 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModShieldItem.RADIANT_SHIELD_PASSIVE_KEY,
+					"Nội tại: Khi chặn đòn đánh có 30% khiến kẻ ra đòn bị giảm 20% Tốc Đánh và tăng 10% khả năng hồi phục cho bản thân cùng đồng minh quanh 4x4 trong 5 giây (Hồi chiêu: 10 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModShieldItem.WILDFIRE_GENESIS_SHIELD_PASSIVE_KEY,
+					"Nội tại: Khi chặn đòn đánh có 30% cấp Strength II cho bản thân cùng đồng minh quanh 4x4 và gắn Tróc Nã lên kẻ ra đòn trong 5 giây (Hồi chiêu: 10 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModShieldItem.CELESTIAL_GUARD_SHIELD_PASSIVE_KEY,
+					"Nội tại: Khi chặn đòn đánh có 30% cấp +3 Độ Cứng Giáp và 25% Miễn Thương cho bản thân cùng đồng minh quanh 4x4 trong 5 giây (Hồi chiêu: 10 giây)."
 			);
 			builder.add(
 					vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,

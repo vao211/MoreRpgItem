@@ -1,9 +1,9 @@
-// 1.21.1	2026-12-02T13:36:55.4085226	More RPG Items/Model Definitions
+// 1.21.1	2026-12-02T18:42:20.8069877	More RPG Items/Model Definitions
 6fd3bbe4e950b5b4bf031ef4a7dec76a26cd6184 assets\morerpgitem\models\item\eclipse.json
 5105446a74971e0cc44dc7eeb3a258861a23c30b assets\morerpgitem\models\item\quicksilver_belt.json
 39efe1bba2371c39cd1e61d123a5674a2d330bb3 assets\morerpgitem\models\item\gallant_rapier.json
-53752fc65db7814ca8d6b5d35a963d89c622e92c assets\morerpgitem\models\item\musical_note_of_bard.json
 3b8f79cddf256cb751275e977b4fe47daf279316 assets\morerpgitem\models\item\iceborn_gauntlet.json
+53752fc65db7814ca8d6b5d35a963d89c622e92c assets\morerpgitem\models\item\musical_note_of_bard.json
 aa50eb899b5b8cf978c8a86aca9a23823873c2a1 assets\morerpgitem\models\item\flower_widget.json
 9b6330c5eb4e04f55a67810be053164f446c6ae4 assets\morerpgitem\models\item\glove_of_archer.json
 76ab03341f94fefe1dd6d8150158da20013077f1 assets\morerpgitem\models\item\frost_relic.json
@@ -33,11 +33,11 @@ eaf9a1cf51605e64779003bb96a18d3f30ee00ce assets\morerpgitem\models\item\the_dini
 2c40169463a073cf2d65e0aaa3a547277958c0f5 assets\morerpgitem\models\item\demonic_mask.json
 6f98c3fcfd851a3ff1d6fd722d7b34f06563b548 assets\morerpgitem\models\item\heart_of_berserker.json
 ecd96d7b84b0d790179b45d442e6af59cfbca29c assets\morerpgitem\models\item\spectre_cowl.json
-f56e5665b09820f59e7d9564916e1cdc79ec2b79 assets\morerpgitem\models\item\tundra_relic.json
 ee82455f94a817bf5004d265d08ef2458035fb75 assets\morerpgitem\models\item\arcana_relic.json
+f56e5665b09820f59e7d9564916e1cdc79ec2b79 assets\morerpgitem\models\item\tundra_relic.json
 641aa2e53541578d0289a5c8be931cd68e14704d assets\morerpgitem\models\item\banner_of_war.json
-e866b84f41edc792f7cebbb7f7c33d875fd9b322 assets\morerpgitem\models\item\mage_armguard.json
 ffe5835e69fb61bdc0b1a368a1978a7f0214ce07 assets\morerpgitem\models\item\lute_of_heaven.json
+e866b84f41edc792f7cebbb7f7c33d875fd9b322 assets\morerpgitem\models\item\mage_armguard.json
 1d2abc6997717c1a362fae321235f0cc7e66a70a assets\morerpgitem\models\item\clave_santi.json
 34baa19e598e251c4b2e4e0633ca57afe6d63b17 assets\morerpgitem\models\item\lute_of_destruction.json
 0df6a1a3b1eced3f98c38528e40fe178c5425633 assets\morerpgitem\models\item\heart_of_warrior.json
@@ -45,8 +45,8 @@ ffe5835e69fb61bdc0b1a368a1978a7f0214ce07 assets\morerpgitem\models\item\lute_of_
 9867c1baa344044d3b0aaf06e3c8f01b0ed694e7 assets\morerpgitem\models\item\wooden_back_shield.json
 4449453764d59a65de4566ac17786bd9af656d3a assets\morerpgitem\models\item\banner_of_command.json
 5dee286f07f7c9d9dba317020666be41db5432de assets\morerpgitem\models\item\curse_of_death.json
-d1b93c20d99bb9fb3ee65af5b079e2be92a63b3b assets\morerpgitem\models\item\ravenous_hydra.json
 90842e4586a1506d8e225bf1edaf3e276fb081eb assets\morerpgitem\models\item\eternity_belt.json
+d1b93c20d99bb9fb3ee65af5b079e2be92a63b3b assets\morerpgitem\models\item\ravenous_hydra.json
 90b0d1450697d88317f3598270e458cb50c6269d assets\morerpgitem\models\item\air_relic.json
 a2675b9e0fbdf3404182f882453c9171d7d24f88 assets\morerpgitem\models\item\magician_cloak.json
 f484ac267ea4ffb63cc456b27d84cfaedc928cc9 assets\morerpgitem\models\item\holy_relic.json
