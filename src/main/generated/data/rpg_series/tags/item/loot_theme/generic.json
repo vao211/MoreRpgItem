@@ -193,7 +193,15 @@
       "required": false
     },
     {
+      "id": "morerpgitem:venominaga_harp_crossbow",
+      "required": false
+    },
+    {
       "id": "morerpgitem:dominiks_regards",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:inferno_harp_crossbow",
       "required": false
     }
   ]

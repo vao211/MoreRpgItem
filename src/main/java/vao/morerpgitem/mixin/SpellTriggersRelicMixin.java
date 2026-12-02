@@ -65,6 +65,9 @@ public abstract class SpellTriggersRelicMixin {
 			Spell.Trigger.Stage stage,
 			CallbackInfo ci
 	) {
+		if (player == null || player.getWorld().isClient()) {
+			return;
+		}
 		if (crit) {
 			ModEffects.tryTriggerClaveSantiSwift(player);
 			if (ModRelics.isItemEquipped(player, ModRelics.GAUNBOW_COMPANION.item().get())) {
@@ -77,6 +80,12 @@ public abstract class SpellTriggersRelicMixin {
 				&& impact.action.type == Spell.Impact.Action.Type.DAMAGE
 				&& target instanceof LivingEntity livingTarget) {
 			ModEffects.tryApplyCurseOfDeathIncinerate(player, livingTarget);
+		} else if (stage == Spell.Trigger.Stage.POST
+				&& impact != null
+				&& impact.action != null
+				&& impact.action.type == Spell.Impact.Action.Type.HEAL
+				&& target instanceof LivingEntity livingTarget) {
+			ModEffects.onSeraphEmbraceSpellHeal(player, livingTarget);
 		}
 	}
 }

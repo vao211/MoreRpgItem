@@ -3,6 +3,7 @@ package vao.morerpgitem;
 import com.mrpg_lib.compat.spell_power.MoreSpellSchools;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
@@ -112,6 +113,10 @@ public class MoreRpgItem implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
 				ModEffects.onPlayerDisconnectRangedCleanup(handler.getPlayer())
 		);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ModEffects.clearServerRuntimeState();
+			EternityReviveHandler.clearServerRuntimeState();
+		});
 
 		ModEffects.register(EFFECT_CONFIG.value);
 		EFFECT_CONFIG.save();

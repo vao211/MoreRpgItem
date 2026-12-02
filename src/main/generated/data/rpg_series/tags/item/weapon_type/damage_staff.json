@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:blackfire_torch",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:blizzard_rod",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:gaia_power",
+      "required": false
+    }
+  ]
+}

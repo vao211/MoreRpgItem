@@ -43,6 +43,8 @@ public class FafnirRedSwordItem extends SpellSwordItem {
 	public static final String RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.ravenous_hydra.passive";
 	public static final String BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.black_hole_gauntlet.passive";
 	public static final String DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.devil_handshake.passive";
+	public static final String ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.anubis_sword.passive";
+	public static final String OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.osiris_sword.passive";
 
 	private final String passiveTranslationKey;
 

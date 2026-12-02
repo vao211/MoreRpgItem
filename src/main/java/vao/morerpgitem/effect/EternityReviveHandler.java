@@ -187,6 +187,10 @@ public final class EternityReviveHandler {
 		);
 	}
 
+	public static void clearServerRuntimeState() {
+		ACTIVE_REVIVES.clear();
+	}
+
 	private static void completeRevive(ServerPlayerEntity player, PendingRevive pending) {
 		player.teleport(pending.world, pending.x, pending.y, pending.z, pending.yaw, pending.pitch);
 		player.setVelocity(Vec3d.ZERO);

@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/medium_staff",
+  "textures": {
+    "layer0": "morerpgitem:item/blackfire_torch"
+  }
+}

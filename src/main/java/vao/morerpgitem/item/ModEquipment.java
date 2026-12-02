@@ -1,6 +1,7 @@
 package vao.morerpgitem.item;
 
 import com.mrpg_lib.compat.spell_engine.MrpgLibSpells;
+import com.mrpg_lib.compat.spell_power.MoreSpellSchools;
 import com.mrpg_lib.entity.attribute.MRPGCEntityAttributes;
 import net.fabric_extras.ranged_weapon.api.RangedConfig;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -726,6 +727,281 @@ public class ModEquipment {
 					.loot(Equipment.LootProperties.of(5))
 	);
 
+	public static final Weapon.Entry LYRE_OF_BURNING_SUN = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"lyre_of_burning_sun",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.GOLD_BLOCK)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY),
+					new WeaponConfig(4.0F, -2.2F)
+							.add(new AttributeModifier(
+									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
+									5.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.HEALING.attributeEntry.getIdAsString(),
+									8.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.HEALING_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/lyre_of_burning_sun")
+					.translatedName("Lyre of Burning Sun")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry LYRE_OF_CHAOS = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"lyre_of_chaos",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.AMETHYST_SHARD)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY),
+					new WeaponConfig(4.0F, -2.2F)
+							.add(new AttributeModifier(
+									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
+									5.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.HEALING.attributeEntry.getIdAsString(),
+									8.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.HEALING_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/lyre_of_chaos")
+					.translatedName("Lyre of Chaos")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry ANUBIS_SWORD = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"anubis_sword",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
+					(material, settings) -> new FafnirRedSwordItem(
+							material,
+							settings,
+							FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY
+					),
+					new WeaponConfig(9.0F, -2.4F)
+							.add(new AttributeModifier(
+									ModEffects.WITCHER_SIGN_INTENSITY_ATTR,
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									ModEffects.WITCHER_ADRENALINE_MODIFIER_ATTR,
+									0.05F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							))
+							.add(new AttributeModifier(
+									ModAttributes.ARMOR_PENETRATION_ID.toString(),
+									6.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.SWORD
+			)
+					.spellContainer(SpellContainers.forMeleeWeapon().withSpellId(Identifier.of("witcher_rpg", "defensive_witcher_mechanics")))
+					.translatedName("Anubis")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry OSIRIS_SWORD = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"osiris_sword",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
+					(material, settings) -> new FafnirRedSwordItem(
+							material,
+							settings,
+							FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY
+					),
+					new WeaponConfig(9.0F, -2.4F)
+							.add(new AttributeModifier(
+									ModEffects.WITCHER_ADRENALINE_MODIFIER_ATTR,
+									0.15F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							))
+							.add(new AttributeModifier(
+									ModEffects.WITCHER_SIGN_INTENSITY_ATTR,
+									5.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									ModAttributes.ARMOR_PENETRATION_PERCENTAGE_ID.toString(),
+									0.05F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)),
+					Equipment.WeaponType.SWORD
+			)
+					.spellContainer(SpellContainers.forMeleeWeapon().withSpellId(Identifier.of("witcher_rpg", "defensive_witcher_mechanics")))
+					.translatedName("Osiris")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry LUTE_OF_DESTRUCTION = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"lute_of_destruction",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.BLAZE_ROD)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY),
+					new WeaponConfig(11.0F, -3.0F)
+							.add(new AttributeModifier(
+									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
+									6.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.HEALING.attributeEntry.getIdAsString(),
+									6.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.HEALING_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/lute_of_destruction")
+					.translatedName("Lute of Destruction")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry LUTE_OF_HEAVEN = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"lute_of_heaven",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.GOLD_INGOT)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY),
+					new WeaponConfig(11.0F, -3.0F)
+							.add(new AttributeModifier(
+									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
+									6.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.HEALING.attributeEntry.getIdAsString(),
+									6.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.HEALING_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/lute_of_heaven")
+					.translatedName("Lute of Heaven")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry BLACKFIRE_TORCH = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"blackfire_torch",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.BLAZE_ROD)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY),
+					new WeaponConfig(5.0F, -3.0F)
+							.add(new AttributeModifier(
+									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.FIRE.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.SOUL.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.DAMAGE_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/blackfire_torch")
+					.translatedName("BlackFire Torch")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry SERAPHS_EMBRACE = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"seraphs_embrace",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.GOLD_INGOT)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY),
+					new WeaponConfig(5.0F, -3.0F)
+							.add(new AttributeModifier(
+									SpellSchools.HEALING.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									SpellSchools.LIGHTNING.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.HEALING_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon().withSpellId(Identifier.of("paladins", "holy_shock")))
+					.translatedName("Seraph's Embrace")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry BLIZZARD_ROD = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"blizzard_rod",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.BLUE_ICE)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY),
+					new WeaponConfig(5.0F, -3.0F)
+							.add(new AttributeModifier(
+									SpellSchools.FROST.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									MoreSpellSchools.AIR.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.DAMAGE_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/blizzard_rod")
+					.translatedName("Blizzard Rod")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
+	public static final Weapon.Entry GAIA_POWER = addWeapon(
+			new Weapon.Entry(
+					MoreRpgItem.MOD_ID,
+					"gaia_power",
+					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.EMERALD)),
+					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.GAIA_POWER_PASSIVE_KEY),
+					new WeaponConfig(5.0F, -3.0F)
+							.add(new AttributeModifier(
+									MoreSpellSchools.EARTH.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									MoreSpellSchools.WATER.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							))
+							.add(new AttributeModifier(
+									MoreSpellSchools.NATURE.attributeEntry.getIdAsString(),
+									10.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)),
+					Equipment.WeaponType.DAMAGE_STAFF
+			)
+					.spellContainer(SpellContainers.forMagicWeapon())
+					.withSpellChoices("morerpgitem:weapon/gaia_power")
+					.translatedName("Gaia's Power")
+					.loot(Equipment.LootProperties.of(5))
+	);
+
 	static {
 		FAFNIR_RED_SWORD.rarity = Rarity.EPIC;
 		FAFNIR_RED_SWORD.weaponAttributesPreset = "bettercombat:sword";
@@ -908,6 +1184,60 @@ public class ModEquipment {
 				DEVIL_HANDSHAKE.id(),
 				Map.of("two_handed", false, "attack_range", 4.75, "range_bonus", 0.0)
 		);
+
+		LYRE_OF_BURNING_SUN.rarity = Rarity.EPIC;
+		LYRE_OF_BURNING_SUN.weaponAttributesPreset = "bards_rpg:lyre";
+
+		LYRE_OF_CHAOS.rarity = Rarity.EPIC;
+		LYRE_OF_CHAOS.weaponAttributesPreset = "bards_rpg:lyre";
+
+		ANUBIS_SWORD.rarity = Rarity.EPIC;
+		ANUBIS_SWORD.weaponAttributesPreset = "witcher_rpg:witcher_sword_attack";
+		BETTER_COMBAT_ATTRIBUTE_OVERRIDES.put(
+				ANUBIS_SWORD.id(),
+				Map.of("two_handed", true, "attack_range", 5.0, "range_bonus", 0.0)
+		);
+
+		OSIRIS_SWORD.rarity = Rarity.EPIC;
+		OSIRIS_SWORD.weaponAttributesPreset = "witcher_rpg:witcher_sword_attack";
+		BETTER_COMBAT_ATTRIBUTE_OVERRIDES.put(
+				OSIRIS_SWORD.id(),
+				Map.of("two_handed", true, "attack_range", 5.0, "range_bonus", 0.0)
+		);
+
+		LUTE_OF_DESTRUCTION.rarity = Rarity.EPIC;
+		LUTE_OF_DESTRUCTION.weaponAttributesPreset = "bards_rpg:lute";
+
+		LUTE_OF_HEAVEN.rarity = Rarity.EPIC;
+		LUTE_OF_HEAVEN.weaponAttributesPreset = "bards_rpg:lute";
+
+		BLACKFIRE_TORCH.rarity = Rarity.EPIC;
+		BLACKFIRE_TORCH.weaponAttributesPreset = "bettercombat:staff";
+		BETTER_COMBAT_ATTRIBUTE_OVERRIDES.put(
+				BLACKFIRE_TORCH.id(),
+				Map.of("two_handed", true)
+		);
+
+		SERAPHS_EMBRACE.rarity = Rarity.EPIC;
+		SERAPHS_EMBRACE.weaponAttributesPreset = "bettercombat:staff";
+		BETTER_COMBAT_ATTRIBUTE_OVERRIDES.put(
+				SERAPHS_EMBRACE.id(),
+				Map.of("two_handed", true)
+		);
+
+		BLIZZARD_ROD.rarity = Rarity.EPIC;
+		BLIZZARD_ROD.weaponAttributesPreset = "bettercombat:staff";
+		BETTER_COMBAT_ATTRIBUTE_OVERRIDES.put(
+				BLIZZARD_ROD.id(),
+				Map.of("two_handed", true)
+		);
+
+		GAIA_POWER.rarity = Rarity.EPIC;
+		GAIA_POWER.weaponAttributesPreset = "bettercombat:staff";
+		BETTER_COMBAT_ATTRIBUTE_OVERRIDES.put(
+				GAIA_POWER.id(),
+				Map.of("two_handed", true)
+		);
 	}
 
 	public static final RangedWeapon.Entry MORTAL_REMINDER = addRangedWeapon(
@@ -986,6 +1316,63 @@ public class ModEquipment {
 					.loot(5, "generic")
 	);
 
+	public static final RangedWeapon.Entry INFERNO_HARP_CROSSBOW = addRangedWeapon(
+			new RangedWeapon.Entry(
+					MoreRpgItem.id("inferno_harp_crossbow"),
+					Equipment.Tier.TIER_5,
+					(settings, config, repair) -> new ModHarpCrossbowItem(
+							settings, config, repair, ModHarpCrossbowItem.INFERNO_HARP_CROSSBOW_PASSIVE_KEY
+					),
+					new RangedConfig(10.0F, 0.20F, 0.0F)
+							.withAttribute(
+									SpellSchools.ARCANE.id,
+									EntityAttributeModifier.Operation.ADD_VALUE,
+									6.0
+							)
+							.withAttribute(
+									SpellSchools.HEALING.id,
+									EntityAttributeModifier.Operation.ADD_VALUE,
+									5.0
+							)
+							.withAttribute(
+									ModAttributes.ARMOR_PENETRATION_ID,
+									EntityAttributeModifier.Operation.ADD_VALUE,
+									5.0
+							),
+					() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+					Equipment.WeaponType.RAPID_CROSSBOW
+			)
+					.spellContainer(SpellContainers.forRangedWeapon())
+					.translatedName("Inferno Harp Crossbow")
+					.loot(5, "generic")
+	);
+
+	public static final RangedWeapon.Entry VENOMINAGA_HARP_CROSSBOW = addRangedWeapon(
+			new RangedWeapon.Entry(
+					MoreRpgItem.id("venominaga_harp_crossbow"),
+					Equipment.Tier.TIER_5,
+					(settings, config, repair) -> new ModHarpCrossbowItem(
+							settings, config, repair, ModHarpCrossbowItem.VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY
+					),
+					new RangedConfig(10.0F, 0.20F, 0.0F)
+							.withAttribute(
+									SpellSchools.ARCANE.id,
+									EntityAttributeModifier.Operation.ADD_VALUE,
+									5.0
+							)
+							.withAttribute(
+									SpellSchools.HEALING.id,
+									EntityAttributeModifier.Operation.ADD_VALUE,
+									6.0
+							),
+					() -> Ingredient.ofItems(Items.NETHERITE_INGOT),
+					Equipment.WeaponType.RAPID_CROSSBOW
+			)
+					.spellContainer(SpellContainers.forRangedWeapon())
+					.translatedName("Venominaga Harp Crossbow")
+					.loot(5, "generic")
+	);
+
 	public static RangedWeapon.Entry addRangedWeapon(RangedWeapon.Entry entry) {
 		RANGED_WEAPONS.add(entry);
 		return entry;
@@ -998,6 +1385,8 @@ public class ModEquipment {
 		ECLIPING_BOW.rarity = Rarity.EPIC;
 		ECLIPING_BOW.weaponAttributesPreset = "bettercombat:bow_two_handed_heavy";
 		TERMINUS.rarity = Rarity.EPIC;
+		INFERNO_HARP_CROSSBOW.rarity = Rarity.EPIC;
+		VENOMINAGA_HARP_CROSSBOW.rarity = Rarity.EPIC;
 	}
 
 	public static String resolveBetterCombatPreset(Weapon.Entry entry) {

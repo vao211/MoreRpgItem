@@ -23,11 +23,22 @@ import vao.morerpgitem.gamerule.ModGameRules;
 public class MoreRpgItemClient implements ClientModInitializer {
 	public static final Identifier BLACK_HOLE_GUI_MODEL = MoreRpgItem.id("item/black_hole_gauntlet_gui");
 	public static final Identifier DEVIL_HANDSHAKE_GUI_MODEL = MoreRpgItem.id("item/devil_handshake_gui");
+	public static final Identifier LYRE_OF_BURNING_SUN_3D_MODEL = MoreRpgItem.id("item/lyre_of_burning_sun_model");
+	public static final Identifier LYRE_OF_CHAOS_3D_MODEL = MoreRpgItem.id("item/lyre_of_chaos_model");
+	public static final Identifier LUTE_OF_DESTRUCTION_3D_MODEL = MoreRpgItem.id("item/lute_of_destruction_model");
+	public static final Identifier LUTE_OF_HEAVEN_3D_MODEL = MoreRpgItem.id("item/lute_of_heaven_model");
 	private static volatile boolean eternityRevivingActive = false;
 
 	@Override
 	public void onInitializeClient() {
-		ModelLoadingPlugin.register(context -> context.addModels(BLACK_HOLE_GUI_MODEL, DEVIL_HANDSHAKE_GUI_MODEL));
+		ModelLoadingPlugin.register(context -> context.addModels(
+				BLACK_HOLE_GUI_MODEL,
+				DEVIL_HANDSHAKE_GUI_MODEL,
+				LYRE_OF_BURNING_SUN_3D_MODEL,
+				LYRE_OF_CHAOS_3D_MODEL,
+				LUTE_OF_DESTRUCTION_3D_MODEL,
+				LUTE_OF_HEAVEN_3D_MODEL
+		));
 		ClientPlayNetworking.registerGlobalReceiver(
 				ModGameRules.FriendlyFireSyncPayload.ID,
 				(payload, context) -> ModGameRules.setClientFriendlyFire(payload.enabled())

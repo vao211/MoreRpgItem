@@ -39,9 +39,33 @@ public abstract class ItemRendererMixin {
 			int light,
 			int overlay
 	) {
+		if (stack == null || stack.isEmpty()) {
+			return model;
+		}
 		if (renderMode != ModelTransformationMode.GUI
 				&& renderMode != ModelTransformationMode.GROUND
 				&& renderMode != ModelTransformationMode.FIXED) {
+			if (ModEquipment.LYRE_OF_BURNING_SUN.item() != null && stack.isOf(ModEquipment.LYRE_OF_BURNING_SUN.item())) {
+				BakedModel heldModel = this.models.getModelManager().getModel(MoreRpgItemClient.LYRE_OF_BURNING_SUN_3D_MODEL);
+				if (heldModel != null) {
+					return heldModel;
+				}
+			} else if (ModEquipment.LYRE_OF_CHAOS.item() != null && stack.isOf(ModEquipment.LYRE_OF_CHAOS.item())) {
+				BakedModel heldModel = this.models.getModelManager().getModel(MoreRpgItemClient.LYRE_OF_CHAOS_3D_MODEL);
+				if (heldModel != null) {
+					return heldModel;
+				}
+			} else if (ModEquipment.LUTE_OF_DESTRUCTION.item() != null && stack.isOf(ModEquipment.LUTE_OF_DESTRUCTION.item())) {
+				BakedModel heldModel = this.models.getModelManager().getModel(MoreRpgItemClient.LUTE_OF_DESTRUCTION_3D_MODEL);
+				if (heldModel != null) {
+					return heldModel;
+				}
+			} else if (ModEquipment.LUTE_OF_HEAVEN.item() != null && stack.isOf(ModEquipment.LUTE_OF_HEAVEN.item())) {
+				BakedModel heldModel = this.models.getModelManager().getModel(MoreRpgItemClient.LUTE_OF_HEAVEN_3D_MODEL);
+				if (heldModel != null) {
+					return heldModel;
+				}
+			}
 			return model;
 		}
 		if (ModEquipment.BLACK_HOLE_GAUNTLET.item() != null && stack.isOf(ModEquipment.BLACK_HOLE_GAUNTLET.item())) {

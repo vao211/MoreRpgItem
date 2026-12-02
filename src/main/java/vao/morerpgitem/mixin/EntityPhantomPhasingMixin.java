@@ -17,6 +17,9 @@ import vao.morerpgitem.effect.ModEffects;
 public abstract class EntityPhantomPhasingMixin {
 	@Inject(method = "pushAwayFrom", at = @At("HEAD"), cancellable = true)
 	private void morerpgitem$skipPushWithPhantomDancer(Entity other, CallbackInfo ci) {
+		if (other == null) {
+			return;
+		}
 		Entity self = (Entity) (Object) this;
 		if ((self instanceof LivingEntity livingSelf && ModEffects.hasPhantomDancerPhasing(livingSelf))
 				|| (other instanceof LivingEntity livingOther && ModEffects.hasPhantomDancerPhasing(livingOther))) {
@@ -26,6 +29,9 @@ public abstract class EntityPhantomPhasingMixin {
 
 	@Inject(method = "collidesWith", at = @At("HEAD"), cancellable = true)
 	private void morerpgitem$skipEntityCollisionWithPhantomDancer(Entity other, CallbackInfoReturnable<Boolean> cir) {
+		if (other == null) {
+			return;
+		}
 		Entity self = (Entity) (Object) this;
 		if (other instanceof LivingEntity
 				&& ((self instanceof LivingEntity livingSelf && ModEffects.hasPhantomDancerPhasing(livingSelf))

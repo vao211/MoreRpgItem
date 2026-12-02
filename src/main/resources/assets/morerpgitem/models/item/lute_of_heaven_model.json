@@ -1,0 +1,7 @@
+{
+	"parent": "morerpgitem:item/generic_lute",
+	"textures": {
+		"0": "morerpgitem:item/lute_of_heaven",
+		"particle": "morerpgitem:item/lute_of_heaven"
+	}
+}

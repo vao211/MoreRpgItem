@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:lute_of_destruction",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:lute_of_heaven",
+      "required": false
+    }
+  ]
+}

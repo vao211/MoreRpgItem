@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/venominaga_harp_crossbow",
+  "textures": {
+    "layer0": "morerpgitem:item/venominaga_harp_crossbow_firework"
+  }
+}

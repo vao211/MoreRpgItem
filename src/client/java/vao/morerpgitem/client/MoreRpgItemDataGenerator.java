@@ -43,6 +43,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(ModRangedModelGenerator::new);
 		pack.addProvider(ModWeaponAttributeGenerator::new);
 		pack.addProvider(ModSpellGenerator::new);
+		pack.addProvider(ModSpellTagGenerator::new);
 		pack.addProvider(EnglishLangGenerator::new);
 		pack.addProvider(VietnameseLangGenerator::new);
 	}
@@ -251,6 +252,29 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			if (!ModEquipment.ARMOR_SETS.isEmpty()) {
 				generateArmorTags(ModEquipment.ARMOR_SETS);
 			}
+
+			var bardsLutes = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.minecraft.registry.RegistryKeys.ITEM,
+					Identifier.of("bards_rpg", "lutes")
+			));
+			bardsLutes.addOptional(ModEquipment.LUTE_OF_DESTRUCTION.id());
+			bardsLutes.addOptional(ModEquipment.LUTE_OF_HEAVEN.id());
+
+			var bardsLyres = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.minecraft.registry.RegistryKeys.ITEM,
+					Identifier.of("bards_rpg", "lyres")
+			));
+			bardsLyres.addOptional(ModEquipment.LYRE_OF_BURNING_SUN.id());
+			bardsLyres.addOptional(ModEquipment.LYRE_OF_CHAOS.id());
+
+			var bardsTwoMode = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.minecraft.registry.RegistryKeys.ITEM,
+					Identifier.of("bards_rpg", "two_mode_instrument")
+			));
+			bardsTwoMode.addOptional(ModEquipment.LUTE_OF_DESTRUCTION.id());
+			bardsTwoMode.addOptional(ModEquipment.LUTE_OF_HEAVEN.id());
+			bardsTwoMode.addOptional(ModEquipment.LYRE_OF_BURNING_SUN.id());
+			bardsTwoMode.addOptional(ModEquipment.LYRE_OF_CHAOS.id());
 		}
 	}
 
@@ -280,8 +304,20 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 				itemModelGenerator.register(entry.item().get(), Models.GENERATED);
 			}
 			for (var weapon : ModEquipment.WEAPONS) {
-				if (weapon.item() != null && !hasCustom3DModel(weapon.id().getPath())) {
-					itemModelGenerator.register(weapon.item(), Models.HANDHELD);
+				if (weapon.item() != null) {
+					String itemPath = weapon.id().getPath();
+					if ("lyre_of_burning_sun".equals(itemPath)
+							|| "lyre_of_chaos".equals(itemPath)
+							|| "lute_of_destruction".equals(itemPath)
+							|| "lute_of_heaven".equals(itemPath)) {
+						Models.GENERATED.upload(
+								ModelIds.getItemModelId(weapon.item()),
+								TextureMap.layer0(MoreRpgItem.id("item/" + itemPath + "_inventory")),
+								itemModelGenerator.writer
+						);
+					} else if (!hasCustom3DModel(itemPath)) {
+						itemModelGenerator.register(weapon.item(), Models.HANDHELD);
+					}
 				}
 			}
 			for (var armor : ModEquipment.ARMOR_SETS) {
@@ -294,7 +330,8 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 		private static boolean hasCustom3DModel(String itemPath) {
 			return switch (itemPath) {
 				case "frost_hammer", "hullbreaker", "gore_drinker", "stripe_breaker",
-						"black_hole_gauntlet", "devil_handshake" -> true;
+						"black_hole_gauntlet", "devil_handshake",
+						"blackfire_torch", "seraphs_embrace", "blizzard_rod", "gaia_power" -> true;
 				default -> false;
 			};
 		}
@@ -310,6 +347,72 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			for (var entry : ModSpells.ENTRIES) {
 				builder.add(entry.id(), entry.spell());
 			}
+		}
+	}
+
+	public static class ModSpellTagGenerator extends net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider<net.spell_engine.api.spell.Spell> {
+		public ModSpellTagGenerator(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
+			super(output, net.spell_engine.api.spell.registry.SpellRegistry.KEY, registriesFuture);
+		}
+
+		@Override
+		protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
+			var burningSunTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/lyre_of_burning_sun")
+			));
+			burningSunTag.addOptional(Identifier.of("bards_rpg", "natures_minne"));
+			burningSunTag.addOptional(Identifier.of("bards_rpg", "song_of_celerity"));
+			burningSunTag.addOptional(Identifier.of("bards_rpg", "canticle_of_the_tides"));
+			burningSunTag.addOptional(Identifier.of("bards_rpg", "hymn_of_the_golden_light"));
+
+			var chaosTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/lyre_of_chaos")
+			));
+			chaosTag.addOptional(Identifier.of("bards_rpg", "natures_minne"));
+			chaosTag.addOptional(Identifier.of("bards_rpg", "song_of_celerity"));
+			chaosTag.addOptional(Identifier.of("bards_rpg", "canticle_of_the_tides"));
+			chaosTag.addOptional(Identifier.of("bards_rpg", "song_of_the_turning_sky"));
+
+			var destructionLuteTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/lute_of_destruction")
+			));
+			destructionLuteTag.addOptional(Identifier.of("bards_rpg", "troubadours_minuet"));
+			destructionLuteTag.addOptional(Identifier.of("bards_rpg", "wanderers_minuet"));
+			destructionLuteTag.addOptional(Identifier.of("bards_rpg", "tale_of_the_dragonslayer"));
+			destructionLuteTag.addOptional(Identifier.of("bards_rpg", "discordant_note"));
+
+			var heavenLuteTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/lute_of_heaven")
+			));
+			heavenLuteTag.addOptional(Identifier.of("bards_rpg", "troubadours_minuet"));
+			heavenLuteTag.addOptional(Identifier.of("bards_rpg", "wanderers_minuet"));
+			heavenLuteTag.addOptional(Identifier.of("bards_rpg", "tale_of_the_dragonslayer"));
+			heavenLuteTag.addOptional(Identifier.of("bards_rpg", "secret_sonata"));
+
+			var blackfireTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/blackfire_torch")
+			));
+			blackfireTag.addOptional(Identifier.of("wizards", "arcane_blast"));
+			blackfireTag.addOptional(Identifier.of("wizards", "fire_blast"));
+
+			var blizzardTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/blizzard_rod")
+			));
+			blizzardTag.addOptional(Identifier.of("wizards", "frostbolt"));
+			blizzardTag.addOptional(Identifier.of("elemental_wizards_rpg", "wind_air_cutter"));
+
+			var gaiaTag = getOrCreateTagBuilder(net.minecraft.registry.tag.TagKey.of(
+					net.spell_engine.api.spell.registry.SpellRegistry.KEY,
+					MoreRpgItem.id("weapon/gaia_power")
+			));
+			gaiaTag.addOptional(Identifier.of("elemental_wizards_rpg", "aqua_water_whip"));
+			gaiaTag.addOptional(Identifier.of("elemental_wizards_rpg", "terra_stone_spear"));
 		}
 	}
 
@@ -367,6 +470,54 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(
 					vao.morerpgitem.item.ModRangedBowItem.TERMINUS_PASSIVE_KEY,
 					"Passive: Each arrow hit grants +0.5 Armor Penetration and +0.025 Arrow Velocity (max 20 stacks). Resets if you miss a Living Entity or do not shoot for 5s."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModHarpCrossbowItem.INFERNO_HARP_CROSSBOW_PASSIVE_KEY,
+					"Passive: Fires a 3-bolt scatter volley. Each empowered shot grants +10% Spell Haste, +10% Spell Power, and +(Arcane Power / 100) Attack Speed to allies within 4x4, and marks targets to take +15% Ranged & Spell damage for 10s (20s cooldown when triggered)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModHarpCrossbowItem.VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY,
+					"Passive: Fires a 3-bolt scatter volley. On hit, inflicts Poison IV and Armor Shred, grants +15% healing effectiveness for 10s, and heals allies within 4x4 for 20% Healing Power (20s cooldown when triggered)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
+					"Passive: (1) Skill or spell damage burns enemies and inflicts Incinerate (2s), and (2) has a 25% chance to heal you and allies within 4x4 for 15% Healing Power (10s cooldown after triggering effect 2)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY,
+					"Passive: (1) Skill or spell damage inflicts Weakness I on enemies, and (2) has a 25% chance to heal you and allies within 4x4 for 10% Healing Power and grant +15% Evasion Chance (5s cooldown after triggering effect 2)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY,
+					"Passive: Skill or spell damage has a 25% chance to unleash an exploding wind charge that lightly knocks back and stuns the enemy for 0.5s, dealing (20% Arcane + 10% Healing) as Arcane damage (5s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY,
+					"Passive: Skill or spell damage has a 25% chance to call down a magma meteor onto hit targets, dealing (50% Arcane + 10% Healing) as Arcane damage and reducing Armor and Magic Resistance by 1 for 6s (5s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY,
+					"Passive: Arcane or Fire damage has a 20% chance to burn hit targets for 6s, dealing 10% Arcane Power (for Arcane) or 10% Fire Power (for Fire) per second (shared 15s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY,
+					"Passive: Healing allies has a 20% chance to grant them (10% Healing Power) Absorption hearts (30s cooldown). Dealing damage has a 20% chance to call down lightning dealing (25% Lightning Power)% of targets' max HP as Lightning damage (30s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY,
+					"Passive: Frost damage has a 20% chance to inflict Slowness III for 5s and deal 60% Frost Power bonus damage (15s CD). Air damage has a 20% chance to grant +15% Spell Crit Chance, knock targets up 5 blocks, and inflict Mining Fatigue III for 4s (15s CD)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY,
+					"Passive: Earth damage has a 20% chance to inflict Poison III and Softened for 5s (20s CD). Water damage has a 20% chance to grant +20% Spell Haste for 5s, knock targets back 3 blocks, and inflict Weakness III for 5s (20s CD)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					"Passive: Deals +30% bonus damage to targets at or below 50% HP (10s cooldown). Normal attacks deal bonus damage against Silver Vulnerable targets (1s cooldown)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					"Passive: Normal attacks grant +2% Attack Damage, +2% Lifesteal, and +1% Armor Penetration, stacking up to 12 times (1s cooldown between stacks). Expires after 3s without attacking."
 			);
 			builder.add(
 					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
@@ -540,6 +691,54 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			builder.add(
 					vao.morerpgitem.item.ModRangedBowItem.TERMINUS_PASSIVE_KEY,
 					"Nội tại: Mỗi mũi tên trúng mục tiêu sống tăng 0.5 Xuyên Giáp và 0.025 tốc độ mũi tên (tối đa 20 lần). Đặt lại về 0 nếu không bắn trong 5 giây hoặc bắn trượt."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModHarpCrossbowItem.INFERNO_HARP_CROSSBOW_PASSIVE_KEY,
+					"Nội tại: Bắn tán xạ 3 tia. Mỗi lần bắn sẽ buff 10% Tốc Độ Thi Triển, 10% Sức Mạnh Phép Thuật, (Sức Mạnh Bí Thuật / 100) Tốc Đánh cho đồng minh quanh 4x4 và khiến mục tiêu nhận thêm 15% sát thương Tầm Xa và Phép Thuật trong 10 giây (20 giây hồi chiêu nếu kích hoạt được đòn bắn cường hóa)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModHarpCrossbowItem.VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY,
+					"Nội tại: Bắn tán xạ 3 tia. Bắn trúng địch gây Độc IV và Phá Giáp, buff thêm 15% hiệu quả hồi máu trong 10 giây kèm hồi 20% Sức Mạnh Hồi Phục máu cho đồng minh quanh 4x4 (20 giây hồi nếu kích hoạt được đòn bắn cường hóa)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
+					"Nội tại: (1) Gây sát thương kỹ năng (từ skill hoặc spell) sẽ đốt địch và Truy Hồn (2 giây) và (2) có 25% khả năng hồi 15% Sức Mạnh Hồi Phục máu cho bản thân và đồng minh trong 4x4 (Hồi chiêu: 10 giây sau khi kích hoạt hiệu ứng thứ 2)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY,
+					"Nội tại: (1) Gây sát thương kỹ năng (từ skill hoặc spell) sẽ gây Yếu I cho địch và (2) có 25% hồi 10% Sức Mạnh Hồi Phục máu kèm tăng 15% Tỉ Lệ Né Tránh cho bản thân và đồng minh quanh 4x4 (Hồi chiêu: 5 giây sau khi kích hoạt hiệu ứng thứ 2)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY,
+					"Nội tại: Gây sát thương kỹ năng có 25% phóng ra windcharge phát nổ, đẩy lùi địch nhẹ và choáng 0.5 giây, gây (20% Bí Thuật + 10% Hồi Phục) thành sát thương Bí Thuật (Hồi chiêu: 5 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY,
+					"Nội tại: Gây sát thương kỹ năng có 25% gọi thiên thạch (Magma Block) rơi vào các mục tiêu trúng đòn, gây (50% Bí Thuật + 10% Hồi Phục) thành sát thương Bí Thuật và giảm 1 Giáp / 1 Kháng Phép trong 6 giây (Hồi chiêu: 5 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Gây thêm 30% sát thương lên mục tiêu <=50% máu (Hồi chiêu: 10 giây). Đòn đánh thường gây thêm sát thương lên mục tiêu bị dính Silver Vulnerable (Hồi chiêu: 1 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY,
+					"Nội tại: Gây sát thương Arcane hoặc Fire có 20% đốt máu mục tiêu dính chiêu trong 6 giây, mỗi giây gây 10% Arcane Power (Arcane) hoặc 10% Fire Power (Fire) (Hồi chiêu chung: 15 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY,
+					"Nội tại: Hồi máu đồng đội có 20% cấp thêm (10% Healing Power) tim vàng (CD: 30 giây). Gây sát thương lên địch có 20% triệu hồi sét gây (25% Lightning Power)% máu tối đa của mục tiêu thành sát thương (CD: 30 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY,
+					"Nội tại: Sát thương Frost có 20% Làm chậm 3 trong 5 giây và gây thêm 60% Frost Power sát thương (CD: 15 giây). Sát thương Air có 20% nhận +15% tỉ lệ chí mạng phép, hất tung mục tiêu 5 block và gây Fatigue 3 trong 4 giây (CD: 15 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY,
+					"Nội tại: Sát thương Earth có 20% gây Độc 3 và Làm Mềm mục tiêu trong 5 giây (CD: 20 giây). Sát thương Water có 20% nhận +20% Spell Haste trong 5 giây, đẩy lùi mục tiêu 3 block và gây Yếu đuối 3 trong 5 giây (CD: 20 giây)."
+			);
+			builder.add(
+					vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					"Nội tại: Đòn đánh thường tăng 2% sát thương đòn đánh, 2% hút máu và 1% xuyên giáp, cộng dồn tối đa 12 lần (Hồi chiêu: 1 giây giữa các lần cộng dồn). Không đánh trong 3 giây sẽ mất hết buff."
 			);
 			builder.add(
 					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,

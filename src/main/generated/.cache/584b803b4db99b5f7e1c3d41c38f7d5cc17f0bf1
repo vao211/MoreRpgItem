@@ -1,16 +1,21 @@
-// 1.21.1	2026-12-01T19:32:26.6040895	More RPG Items/Tags for minecraft:item
+// 1.21.1	2026-12-02T13:36:55.4038528	More RPG Items/Tags for minecraft:item
 ba17cb6202952a17b20e50b4044bc4b39463eaea data\rpg_series\tags\item\weapon_type\long_bow.json
 0f5ad42be5d7f1c739c72afd26f5fb62f59adc0b data\morerpgitem\tags\item\belts.json
 75bf2ce316af698818dd8c7de3c1e6e6cdbebae0 data\rpg_series\tags\item\weapon_type\spear.json
-d2f97e96e287e7ebe28916e9fb6715007d85fb93 data\rpg_series\tags\item\loot_tier\tier_5_weapons.json
+7565b4826a617a49166de530ef72a5a24a93ec91 data\rpg_series\tags\item\weapon_type\damage_staff.json
+a7f2beaeaccf3cd16777e76825f7f197a45357bc data\bards_rpg\tags\item\lyres.json
+aa95568ea0385e3032b6578bc64c6262b22bc39c data\rpg_series\tags\item\loot_tier\tier_5_weapons.json
 6fef35852cf972703fd0a2856ef00dbf717cb118 data\rpg_series\tags\item\loot_tier\tier_5_accessories.json
+5fcd7a1408cb106d14125fc695e224d6ae845dd2 data\bards_rpg\tags\item\two_mode_instrument.json
+bbe3636ed8fe56b41febf8f0813ab0cb7ad2dd3a data\rpg_series\tags\item\weapon_type\healing_staff.json
 bf261fbd4cf662e398779f2325f0e2b450299d5e data\rpg_series\tags\item\weapon_type\hammer.json
+655b25829a0591b48ca76a752aa20f22cb5fed3f data\bards_rpg\tags\item\lutes.json
 7efb555b9899b101c41df4c873f63e1fe57e2c3c data\rpg_series\tags\item\weapon_type\mace.json
 5dac0a591f4b3383d9d7d22982937c6a751c5eba data\morerpgitem\tags\item\gloves.json
-40d7e4987c3307629752d8aa4b7f3c03751d3cef data\rpg_series\tags\item\weapon_type\rapid_crossbow.json
+c5b22892d0a8c8e24b9f46bdef8011a503614f85 data\rpg_series\tags\item\weapon_type\rapid_crossbow.json
 40863a6f9427488b421fa8ea1933a3e23cfac308 data\morerpgitem\tags\item\backs.json
 d96e20b19b5a02b564bbf9b055fafe783d55b67f data\rpg_series\tags\item\weapon_type\glaive.json
-8e0ea954dd07c7f9621b707698ee9523feea1b13 data\rpg_series\tags\item\loot_theme\generic.json
+a98b50fbe09ee7b4399356bdf88323d46a29d8af data\rpg_series\tags\item\loot_theme\generic.json
 1fe116c11cc928bdd1780f67ff3a0759fd0500e2 data\rpg_series\tags\item\loot_tier\tier_4_relics.json
 5d8aa94994975f96665efe82c1ae17717853dccc data\rpg_series\tags\item\weapon_type\sickle.json
 d6fbfafc2547b6334d2abb4b3ccb39193236989e data\rpg_series\tags\item\weapon_type\claymore.json
@@ -24,4 +29,4 @@ a42c54e7cafad1a0995e857671a8068ce8722751 data\rpg_series\tags\item\weapon_type\s
 028f997ac1127c63d30bad2a1cbc34847b53dec4 data\rpg_series\tags\item\weapon_type\double_axe.json
 6eb10ffc230653680246a5a1ef2ba144c57119bc data\rpg_series\tags\item\loot_tier\tier_4_accessories.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data\morerpgitem\tags\item\necklaces.json
-117d4692f461f4222b24a4935aba6ef71978a024 data\rpg_series\tags\item\weapon_type\sword.json
+5a102ecf576f30cbdbc20f3d390463dc81c67698 data\rpg_series\tags\item\weapon_type\sword.json

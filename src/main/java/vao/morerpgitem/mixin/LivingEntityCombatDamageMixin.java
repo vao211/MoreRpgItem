@@ -59,6 +59,7 @@ public abstract class LivingEntityCombatDamageMixin {
 	) {
 		float currentDamage = cir.getReturnValue();
 		if (currentDamage <= 0.0F
+				|| source == null
 				|| source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
 				|| source.isIn(DamageTypeTags.BYPASSES_EFFECTS)) {
 			return;
@@ -102,12 +103,18 @@ public abstract class LivingEntityCombatDamageMixin {
 					isMeleeCrit = true;
 				}
 				modifiedDamage *= ModEffects.getUmbralGlaiveUndeadMultiplier(attacker, self);
+				modifiedDamage *= ModEffects.getAnubisSwordBonusMultiplier(
+						attacker,
+						self,
+						!isMeleeSkillHit && !ModEffects.isWeaponSplashInProgress(attacker)
+				);
 				if (!ModEffects.isHullbreakerSlamInProgress(attacker)) {
 					modifiedDamage += ModEffects.processHullbreakerDirectHit(attacker, self);
 				}
 			}
 		}
 		modifiedDamage *= ModEffects.getSoftenDamageMultiplier(self);
+		modifiedDamage *= ModEffects.getInfernoMarkDamageMultiplier(self, source);
 
 		if (!self.getWorld().isClient()
 				&& isDirectHit
@@ -137,6 +144,10 @@ public abstract class LivingEntityCombatDamageMixin {
 			if (source.getSource() instanceof PersistentProjectileEntity projectile) {
 				ModEffects.applyRangedArrowOnHitEffects(attacker, self, projectile);
 			}
+			if (isMeleeSkillHit || ModEffects.isSpellDamage(source)) {
+				ModEffects.onLyreSkillOrSpellDamage(attacker, self, source);
+				ModEffects.onStaffSpellOrSkillDamage(attacker, self, source);
+			}
 			if (isDirectHit) {
 				if (isMeleeCrit) {
 					ModEffects.tryTriggerClaveSantiSwift(attacker);
@@ -153,6 +164,7 @@ public abstract class LivingEntityCombatDamageMixin {
 					ModEffects.updateGnollCleaverHit(attacker);
 					ModEffects.processBlackHoleGauntletHit(attacker, self);
 					ModEffects.updateDevilHandshakeHit(attacker);
+					ModEffects.updateOsirisSwordHit(attacker);
 				}
 				ModSpells.onRogueNormalAttack(attacker);
 				ModEffects.tryApplyLonginusShatter(attacker, self);

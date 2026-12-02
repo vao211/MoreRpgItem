@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "bards_rpg:natures_minne",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:song_of_celerity",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:canticle_of_the_tides",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:hymn_of_the_golden_light",
+      "required": false
+    }
+  ]
+}

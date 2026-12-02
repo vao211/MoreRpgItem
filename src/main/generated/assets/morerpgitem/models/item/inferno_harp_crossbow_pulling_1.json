@@ -1,0 +1,6 @@
+{
+  "parent": "morerpgitem:item/inferno_harp_crossbow",
+  "textures": {
+    "layer0": "morerpgitem:item/inferno_harp_crossbow_pulling_1"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "morerpgitem:item/lyre_of_chaos_inventory"
+  }
+}

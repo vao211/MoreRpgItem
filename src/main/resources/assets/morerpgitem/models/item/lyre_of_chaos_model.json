@@ -1,0 +1,7 @@
+{
+	"parent": "morerpgitem:item/generic_lyre",
+	"textures": {
+		"0": "morerpgitem:item/lyre_of_chaos",
+		"particle": "morerpgitem:item/lyre_of_chaos"
+	}
+}

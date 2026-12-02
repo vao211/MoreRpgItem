@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:lute_of_destruction",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:lute_of_heaven",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:lyre_of_burning_sun",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:lyre_of_chaos",
+      "required": false
+    }
+  ]
+}

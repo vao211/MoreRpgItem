@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "morerpgitem:lyre_of_burning_sun",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:lyre_of_chaos",
+      "required": false
+    }
+  ]
+}

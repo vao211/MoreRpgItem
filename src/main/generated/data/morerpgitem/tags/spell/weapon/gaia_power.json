@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "elemental_wizards_rpg:aqua_water_whip",
+      "required": false
+    },
+    {
+      "id": "elemental_wizards_rpg:terra_stone_spear",
+      "required": false
+    }
+  ]
+}

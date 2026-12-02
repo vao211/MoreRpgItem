@@ -32,7 +32,7 @@ public abstract class LivingEntityFriendlyFireMixin {
 			float amount,
 			CallbackInfoReturnable<Boolean> cir
 	) {
-		if (!ModGameRules.isCustomFriendlyFireEnabled()) {
+		if (!ModGameRules.isCustomFriendlyFireEnabled() || source == null) {
 			return;
 		}
 		LivingEntity self = (LivingEntity) (Object) this;
@@ -62,7 +62,10 @@ public abstract class LivingEntityFriendlyFireMixin {
 			@Nullable Entity source,
 			CallbackInfoReturnable<Boolean> cir
 	) {
-		if (!ModGameRules.isCustomFriendlyFireEnabled()) {
+		if (!ModGameRules.isCustomFriendlyFireEnabled()
+				|| effect == null
+				|| effect.getEffectType() == null
+				|| effect.getEffectType().value() == null) {
 			return;
 		}
 		LivingEntity self = (LivingEntity) (Object) this;

@@ -35,6 +35,14 @@
     {
       "id": "morerpgitem:devil_handshake",
       "required": false
+    },
+    {
+      "id": "morerpgitem:anubis_sword",
+      "required": false
+    },
+    {
+      "id": "morerpgitem:osiris_sword",
+      "required": false
     }
   ]
 }

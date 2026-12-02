@@ -23,6 +23,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.UseAction;
+import net.minecraft.util.math.Vec3d;
 import net.spell_engine.api.effect.ActionImpairing;
 import net.spell_engine.api.effect.Effects;
 import net.spell_engine.api.effect.EntityActionsAllowed;
@@ -1097,6 +1098,92 @@ public class ModEffects {
 			"Tăng Xuyên Giáp và tốc độ mũi tên theo mỗi tầng cộng dồn."
 	);
 
+	/**
+	 * Inferno Harp Crossbow ally buff ({@code morerpgitem:inferno_harp_tempo}).
+	 * Increases Spell Haste by 10%, Spell Power by 10%, and Attack Speed based on caster's Arcane Power.
+	 */
+	public static final Effects.Entry INFERNO_HARP_TEMPO = add(
+			new Effects.Entry(
+					MoreRpgItem.id("inferno_harp_tempo"),
+					"Inferno Tempo",
+					"Increases Spell Haste by 10%, Spell Power by 10%, and Attack Speed.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xE066FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellPowerMechanics.HASTE.id.toString(),
+									0.10F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							),
+							new AttributeModifier(
+									SpellSchools.GENERIC.id.toString(),
+									0.10F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Nhịp Điệu Hỏa Ngục",
+			"Tăng 10% Tốc Độ Thi Triển, 10% Sức Mạnh Phép Thuật và Tốc Độ Đánh."
+	);
+
+	/**
+	 * Inferno Harp Crossbow enemy mark ({@code morerpgitem:inferno_harp_mark}).
+	 * Causes the target to take 15% increased Ranged and Spell damage.
+	 */
+	public static final Effects.Entry INFERNO_HARP_MARK = add(
+			new Effects.Entry(
+					MoreRpgItem.id("inferno_harp_mark"),
+					"Inferno Brand",
+					"Increases Ranged and Spell damage taken by 15%.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0xD93BFF)
+			),
+			"Dấu Ấn Hỏa Ngục",
+			"Chịu thêm 15% sát thương Tầm Xa và Phép Thuật."
+	);
+
+	/**
+	 * Venominaga Harp Crossbow ally buff ({@code morerpgitem:venominaga_harp_grace}).
+	 * Increases incoming healing effectiveness by 15%.
+	 */
+	public static final Effects.Entry VENOMINAGA_HARP_GRACE = add(
+			new Effects.Entry(
+					MoreRpgItem.id("venominaga_harp_grace"),
+					"Venomous Grace",
+					"Increases healing effectiveness by 15%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x39E69B),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellEngineAttributes.HEALING_TAKEN.id.toString(),
+									0.15F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Ân Sủng Độc Xà",
+			"Tăng 15% hiệu quả hồi máu nhận vào."
+	);
+
+	/**
+	 * Lyre of Chaos buff ({@code morerpgitem:chaos_melody}).
+	 * Increases Evasion Chance by 15%.
+	 */
+	public static final Effects.Entry CHAOS_MELODY = add(
+			new Effects.Entry(
+					MoreRpgItem.id("chaos_melody"),
+					"Chaos Melody",
+					"Increases Evasion Chance by 15%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xB85CFF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellEngineAttributes.EVASION_CHANCE.id.toString(),
+									0.15F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Giai Điệu Hỗn Mang",
+			"Tăng 15% Tỉ Lệ Né Tránh."
+	);
+
 	private record TrackedBowArrow(
 			UUID shooterUuid,
 			net.minecraft.server.world.ServerWorld world,
@@ -1107,10 +1194,18 @@ public class ModEffects {
 
 	private static final Map<UUID, Long> MORTAL_REMINDER_BLEED_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> ECLIPING_BOW_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> INFERNO_HARP_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> INFERNO_HARP_EMPOWERED_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> VENOMINAGA_HARP_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, TrackedBowArrow> ECLIPING_TRACKED_ARROWS = new ConcurrentHashMap<>();
 	private static final Map<UUID, TrackedBowArrow> TERMINUS_TRACKED_ARROWS = new ConcurrentHashMap<>();
 	private static final Map<UUID, Integer> TERMINUS_STACKS = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> TERMINUS_EXPIRES_AT = new ConcurrentHashMap<>();
+	private record TimedAttackSpeedBuff(ServerWorld world, long expireTick) {
+	}
+
+	private static final Map<UUID, TimedAttackSpeedBuff> INFERNO_HARP_ATTACK_SPEED_BUFFS = new ConcurrentHashMap<>();
+	private static final Identifier INFERNO_HARP_ATTACK_SPEED_MODIFIER_ID = MoreRpgItem.id("inferno_harp_attack_speed");
 	private record PendingDominikArrow(
 			ServerWorld world,
 			UUID shooterUuid,
@@ -1123,6 +1218,7 @@ public class ModEffects {
 	) {
 	}
 
+	private static final String RANGED_PROJECTILE_PROCESSED_TAG = "morerpgitem_ranged_processed";
 	private static final java.util.Set<UUID> DOMINIK_BONUS_ARROWS = ConcurrentHashMap.newKeySet();
 	private static final java.util.List<PendingDominikArrow> PENDING_DOMINIK_ARROWS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private static final Identifier TERMINUS_ARMOR_PEN_MODIFIER_ID = MoreRpgItem.id("terminus_armor_penetration");
@@ -1408,6 +1504,65 @@ public class ModEffects {
 			"Tăng 5% tốc độ đánh và 5% tốc độ di chuyển mỗi tầng."
 	);
 
+	/**
+	 * Osiris stacking combat buff ({@code morerpgitem:osiris_ascension}):
+	 * +2% Attack Damage, +2% Lifesteal, +1% Armor Penetration per stack (up to 12 stacks).
+	 */
+	public static final Effects.Entry OSIRIS_ASCENSION = add(
+			new Effects.Entry(
+					MoreRpgItem.id("osiris_ascension"),
+					"Osiris's Ascension",
+					"Increases Attack Damage by 2%, Lifesteal by 2%, and Armor Penetration by 1% per stack.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x3FD689),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ATTACK_DAMAGE.getIdAsString(),
+									0.02F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							),
+							new AttributeModifier(
+									MRPGCEntityAttributes.LIFESTEAL_MODIFIER.getIdAsString(),
+									0.02F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							),
+							new AttributeModifier(
+									ModAttributes.ARMOR_PENETRATION_PERCENTAGE_ID.toString(),
+									0.01F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Thăng Hoa Osiris",
+			"Tăng 2% sát thương đòn đánh, 2% hút máu và 1% xuyên giáp mỗi tầng."
+	);
+
+	/**
+	 * Lute of Heaven meteor debuff ({@code morerpgitem:heaven_meteor_shred}):
+	 * Reduces Armor by 1 and Magic Resistance (Suppression Rating) by 1.
+	 */
+	public static final Effects.Entry HEAVEN_METEOR_SHRED = add(
+			new Effects.Entry(
+					MoreRpgItem.id("heaven_meteor_shred"),
+					"Celestial Sunder",
+					"Reduces Armor by 1 and Magic Resistance by 1.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0xFFAA33),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									EntityAttributes.GENERIC_ARMOR.getIdAsString(),
+									-1.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							),
+							new AttributeModifier(
+									ESA_SUPPRESSION_RATING_ATTR,
+									-1.0F,
+									EntityAttributeModifier.Operation.ADD_VALUE
+							)
+					))
+			),
+			"Thiên Thạch Phá Giáp",
+			"Giảm 1 Giáp và 1 Kháng Phép."
+	);
+
 	private record VanillaCritContext(UUID targetUuid, long worldTime) {
 	}
 
@@ -1428,6 +1583,123 @@ public class ModEffects {
 	private static final Map<UUID, Long> DISCIPLINED_RAPIER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> GORE_DRINKER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> STRIPE_BREAKER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LYRE_OF_BURNING_SUN_HEAL_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LYRE_OF_CHAOS_PROC_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> ANUBIS_EXECUTE_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> ANUBIS_SILVER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> OSIRIS_STACK_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	public static final Effects.Entry LUTE_OF_HEAVEN_SHRED_PLACEHOLDER_END = null;
+
+	public static final Effects.Entry BLACKFIRE_BURN = add(
+			new Effects.Entry(
+					MoreRpgItem.id("blackfire_burn"),
+					"BlackFire Burn",
+					"Burns for Arcane or Fire damage every second.",
+					new CustomStatusEffect(StatusEffectCategory.HARMFUL, 0xA838E0)
+			),
+			"Hỏa Ngục Hắc Ám",
+			"Đốt máu mỗi giây theo Arcane hoặc Fire Power."
+	);
+
+	public static final Effects.Entry SERAPHS_AEGIS = add(
+			new Effects.Entry(
+					MoreRpgItem.id("seraphs_aegis"),
+					"Seraph's Embrace",
+					"Grants bonus golden Absorption hearts.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xFFD147)
+			),
+			"Vòng Tay Thiên Sứ",
+			"Nhận thêm tim vàng hấp thụ sát thương."
+	);
+
+	public static final Effects.Entry BLIZZARD_WIND_CRIT = add(
+			new Effects.Entry(
+					MoreRpgItem.id("blizzard_wind_crit"),
+					"Gale Precision",
+					"Increases Spell Critical Chance by 15%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x7CEBFF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellPowerMechanics.CRITICAL_CHANCE.id.toString(),
+									0.15F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Cuồng Phong Chí Mạng",
+			"Tăng 15% tỉ lệ chí mạng phép."
+	);
+
+	public static final Effects.Entry GAIA_WATER_HASTE = add(
+			new Effects.Entry(
+					MoreRpgItem.id("gaia_water_haste"),
+					"Tidal Surge",
+					"Increases Spell Haste by 20%.",
+					new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0x38B6FF),
+					new EffectConfig(List.of(
+							new AttributeModifier(
+									SpellPowerMechanics.HASTE.id.toString(),
+									0.20F,
+									EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+							)
+					))
+			),
+			"Thủy Triều Dâng",
+			"Tăng 20% tốc độ thi triển phép."
+	);
+
+	private static final Map<UUID, Long> LUTE_OF_DESTRUCTION_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LUTE_OF_DESTRUCTION_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LUTE_OF_DESTRUCTION_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LUTE_OF_HEAVEN_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LUTE_OF_HEAVEN_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LUTE_OF_HEAVEN_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLACKFIRE_TORCH_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLACKFIRE_TORCH_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLACKFIRE_TORCH_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SERAPHS_HEAL_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SERAPHS_HEAL_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SERAPHS_HEAL_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SERAPHS_LIGHTNING_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SERAPHS_LIGHTNING_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> SERAPHS_LIGHTNING_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLIZZARD_FROST_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLIZZARD_FROST_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLIZZARD_FROST_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLIZZARD_AIR_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLIZZARD_AIR_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> BLIZZARD_AIR_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GAIA_EARTH_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GAIA_EARTH_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GAIA_EARTH_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GAIA_WATER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GAIA_WATER_LAST_ROLL_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> GAIA_WATER_PROC_TICK = new ConcurrentHashMap<>();
+	private static final Identifier SERAPH_MAX_ABSORPTION_MODIFIER_ID = MoreRpgItem.id("seraphs_embrace_absorption");
+	private record ActiveSeraphShield(ServerWorld world, long expireTick, float bonusAbsorption) {
+	}
+	private static final Map<UUID, ActiveSeraphShield> SERAPH_ACTIVE_SHIELDS = new ConcurrentHashMap<>();
+	private static final class PendingBlackfireBurn {
+		final ServerWorld world;
+		final UUID attackerUuid;
+		final UUID targetUuid;
+		final float damagePerSecond;
+		final boolean isFire;
+		int remainingSeconds;
+		long nextTickAt;
+
+		PendingBlackfireBurn(ServerWorld world, UUID attackerUuid, UUID targetUuid, float damagePerSecond, boolean isFire, int remainingSeconds, long nextTickAt) {
+			this.world = world;
+			this.attackerUuid = attackerUuid;
+			this.targetUuid = targetUuid;
+			this.damagePerSecond = damagePerSecond;
+			this.isFire = isFire;
+			this.remainingSeconds = remainingSeconds;
+			this.nextTickAt = nextTickAt;
+		}
+	}
+	private static final java.util.List<PendingBlackfireBurn> PENDING_BLACKFIRE_BURNS = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final java.util.Set<UUID> LUTE_PROC_IN_PROGRESS = ConcurrentHashMap.newKeySet();
 	private static final Map<UUID, Integer> HULLBREAKER_HIT_COUNTS = new ConcurrentHashMap<>();
 	private static final Map<UUID, Integer> ECLIPSE_HIT_COUNTS = new ConcurrentHashMap<>();
 	private static final Map<UUID, Integer> DISCIPLINED_RAPIER_HIT_COUNTS = new ConcurrentHashMap<>();
@@ -1760,10 +2032,17 @@ public class ModEffects {
 			net.minecraft.entity.projectile.PersistentProjectileEntity projectile,
 			net.minecraft.server.world.ServerWorld world
 	) {
-		var weaponStack = projectile.getWeaponStack();
-		if (weaponStack.isEmpty()) {
+		if (projectile.age > 0
+				|| ((vao.morerpgitem.mixin.PersistentProjectileEntityAccessor) projectile).morerpgitem$isInGround()
+				|| projectile.getCommandTags().contains(RANGED_PROJECTILE_PROCESSED_TAG)
+				|| projectile.getVelocity().lengthSquared() < 1.0E-4) {
 			return;
 		}
+		var weaponStack = projectile.getWeaponStack();
+		if (weaponStack == null || weaponStack.isEmpty()) {
+			return;
+		}
+		projectile.addCommandTag(RANGED_PROJECTILE_PROCESSED_TAG);
 		var dominiksItem = vao.morerpgitem.item.ModEquipment.DOMINIKS_REGARDS.item();
 		if (dominiksItem != null && weaponStack.isOf(dominiksItem)) {
 			if (projectile.getPierceLevel() < 1) {
@@ -1773,10 +2052,11 @@ public class ModEffects {
 					&& projectile.getOwner() instanceof LivingEntity shooter) {
 				double extraChance = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.dominiks_regards_extra_arrow_chance);
 				if (world.random.nextFloat() < extraChance) {
+					var arrowStack = projectile.getItemStack();
 					PENDING_DOMINIK_ARROWS.add(new PendingDominikArrow(
 							world,
 							shooter.getUuid(),
-							projectile.getItemStack().copy(),
+							arrowStack != null && !arrowStack.isEmpty() ? arrowStack.copy() : new net.minecraft.item.ItemStack(net.minecraft.item.Items.ARROW),
 							weaponStack.copy(),
 							projectile.getVelocity(),
 							projectile.getDamage(),
@@ -1812,6 +2092,402 @@ public class ModEffects {
 	}
 
 	/**
+	 * Handles Inferno Harp Crossbow's 20% on-shot ally buff (10% Spell Haste, 10% Spell Power,
+	 * and Attack Speed scaled by Arcane Power / 100) within 4x4 for 5s (15s cooldown).
+	 */
+	public static void onHarpCrossbowShot(
+			ServerWorld world,
+			LivingEntity shooter,
+			net.minecraft.item.ItemStack weaponStack
+	) {
+		if (world.isClient() || !shooter.isAlive()) {
+			return;
+		}
+		var infernoItem = vao.morerpgitem.item.ModEquipment.INFERNO_HARP_CROSSBOW.item();
+		if (infernoItem == null || !weaponStack.isOf(infernoItem)) {
+			return;
+		}
+		long now = world.getTime();
+		if (now < INFERNO_HARP_COOLDOWN_UNTIL.getOrDefault(shooter.getUuid(), 0L)) {
+			return;
+		}
+		double chance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_proc_chance, 0.0, 1.0);
+		if (chance <= 0.0 || world.random.nextDouble() >= chance) {
+			return;
+		}
+
+		float durationSeconds = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_buff_duration_seconds);
+		long durationTicks = Math.max(1L, Math.round(durationSeconds * 20.0F));
+		double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_radius_blocks);
+		double arcanePower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.ARCANE, shooter).baseValue());
+		double divisor = Math.max(1.0, MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_arcane_attack_speed_divisor);
+		double attackSpeedBonus = arcanePower / divisor;
+
+		for (LivingEntity ally : ModSpells.collectHelpfulTargets(world, shooter, radius, radius)) {
+			if (durationSeconds > 0.0F) {
+				applyBeneficialEffect(INFERNO_HARP_TEMPO, ally, shooter, durationSeconds);
+			}
+			if (attackSpeedBonus > 0.0 && durationSeconds > 0.0F) {
+				setTemporaryAttributeModifier(
+						ally,
+						EntityAttributes.GENERIC_ATTACK_SPEED,
+						INFERNO_HARP_ATTACK_SPEED_MODIFIER_ID,
+						attackSpeedBonus,
+						EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+						true
+				);
+				INFERNO_HARP_ATTACK_SPEED_BUFFS.put(ally.getUuid(), new TimedAttackSpeedBuff(world, now + durationTicks));
+			}
+		}
+		spawnHarpAuraParticles(world, shooter, radius, ParticleTypes.WITCH, ParticleTypes.NOTE);
+
+		double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_cooldown_seconds);
+		if (cdSec > 0.0) {
+			INFERNO_HARP_COOLDOWN_UNTIL.put(shooter.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+		}
+		INFERNO_HARP_EMPOWERED_TICK.put(shooter.getUuid(), now);
+	}
+
+	/**
+	 * Returns incoming damage multiplier for targets affected by {@link #INFERNO_HARP_MARK}
+	 * when hit by Ranged or Spell damage (+15%).
+	 */
+	public static float getInfernoMarkDamageMultiplier(LivingEntity target, DamageSource source) {
+		if (INFERNO_HARP_MARK.entry == null || !target.hasStatusEffect(INFERNO_HARP_MARK.entry)) {
+			return 1.0F;
+		}
+		boolean isRanged = source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_PROJECTILE)
+				|| source.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity;
+		boolean isSpell = isSpellDamage(source);
+		if (!isRanged && !isSpell) {
+			return 1.0F;
+		}
+		double bonus = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_mark_damage_bonus);
+		return (float) (1.0 + bonus);
+	}
+
+	/**
+	 * Returns true if {@code source} represents spell damage (Spell Power / Spell Engine / magic).
+	 */
+	public static boolean isSpellDamage(DamageSource source) {
+		return source.isIn(net.minecraft.registry.tag.DamageTypeTags.WITCH_RESISTANT_TO)
+				|| source.getTypeRegistryEntry().getKey()
+						.map(k -> k.getValue().getNamespace().equals("spell_power")
+								|| k.getValue().getNamespace().equals("spell_engine")
+								|| k.getValue().getPath().contains("spell"))
+						.orElse(false);
+	}
+
+	/**
+	 * Applies Lyre of Burning Sun, Lyre of Chaos, Lute of Destruction, and Lute of Heaven passives
+	 * when dealing skill or spell damage.
+	 */
+	public static void onLyreSkillOrSpellDamage(LivingEntity attacker, LivingEntity target, DamageSource source) {
+		if (!(attacker.getWorld() instanceof ServerWorld serverWorld) || !attacker.isAlive() || !target.isAlive()) {
+			return;
+		}
+		if (LUTE_PROC_IN_PROGRESS.contains(attacker.getUuid())) {
+			return;
+		}
+		var stack = attacker.getMainHandStack();
+		if (stack.isEmpty()) {
+			return;
+		}
+		long now = serverWorld.getTime();
+
+		var burningSunItem = vao.morerpgitem.item.ModEquipment.LYRE_OF_BURNING_SUN.item();
+		if (burningSunItem != null && stack.isOf(burningSunItem)) {
+			if (isHarmfulEffectAllowed(attacker, target)) {
+				float burnSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_burning_sun_burn_seconds);
+				if (burnSec > 0.0F) {
+					target.setOnFireFor(burnSec);
+				}
+				float incinerateSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_burning_sun_incinerate_seconds);
+				applyHarmfulEffect(INCINERATE, target, attacker, incinerateSec);
+			}
+			long readyAt = LYRE_OF_BURNING_SUN_HEAL_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			double healChance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_burning_sun_heal_chance, 0.0, 1.0);
+			if (now >= readyAt && healChance > 0.0 && serverWorld.random.nextDouble() < healChance) {
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_burning_sun_heal_cooldown_seconds);
+				if (cdSec > 0.0) {
+					LYRE_OF_BURNING_SUN_HEAL_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_burning_sun_radius_blocks);
+				double healingPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.HEALING, attacker).baseValue());
+				float healAmount = (float) (healingPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_burning_sun_heal_power_ratio));
+				for (LivingEntity ally : ModSpells.collectHelpfulTargets(serverWorld, attacker, radius, radius)) {
+					if (healAmount > 0.0F) {
+						ally.heal(healAmount);
+					}
+				}
+				spawnHarpAuraParticles(serverWorld, attacker, radius, ParticleTypes.FLAME, ParticleTypes.NOTE);
+			}
+			return;
+		}
+
+		var chaosItem = vao.morerpgitem.item.ModEquipment.LYRE_OF_CHAOS.item();
+		if (chaosItem != null && stack.isOf(chaosItem)) {
+			if (isHarmfulEffectAllowed(attacker, target)) {
+				float weaknessSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_chaos_weakness_duration_seconds);
+				if (weaknessSec > 0.0F) {
+					target.addStatusEffect(
+							new StatusEffectInstance(
+									net.minecraft.entity.effect.StatusEffects.WEAKNESS,
+									Math.max(1, Math.round(weaknessSec * 20.0F)),
+									0,
+									false,
+									true,
+									true
+							),
+							attacker
+					);
+				}
+			}
+			long readyAt = LYRE_OF_CHAOS_PROC_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			double procChance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_chaos_proc_chance, 0.0, 1.0);
+			if (now >= readyAt && procChance > 0.0 && serverWorld.random.nextDouble() < procChance) {
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_chaos_proc_cooldown_seconds);
+				if (cdSec > 0.0) {
+					LYRE_OF_CHAOS_PROC_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_chaos_radius_blocks);
+				double healingPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.HEALING, attacker).baseValue());
+				float healAmount = (float) (healingPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_chaos_heal_power_ratio));
+				float evasionSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lyre_of_chaos_evasion_duration_seconds);
+				for (LivingEntity ally : ModSpells.collectHelpfulTargets(serverWorld, attacker, radius, radius)) {
+					if (healAmount > 0.0F) {
+						ally.heal(healAmount);
+					}
+					if (evasionSec > 0.0F) {
+						applyBeneficialEffect(CHAOS_MELODY, ally, attacker, evasionSec);
+					}
+				}
+				spawnHarpAuraParticles(serverWorld, attacker, radius, ParticleTypes.PORTAL, ParticleTypes.NOTE);
+			}
+			return;
+		}
+
+		var destructionLute = vao.morerpgitem.item.ModEquipment.LUTE_OF_DESTRUCTION.item();
+		if (destructionLute != null && stack.isOf(destructionLute) && isHarmfulEffectAllowed(attacker, target)) {
+			UUID attackerUuid = attacker.getUuid();
+			boolean shouldProc = LUTE_OF_DESTRUCTION_PROC_TICK.getOrDefault(attackerUuid, -1L) == now;
+			if (!shouldProc) {
+				long readyAt = LUTE_OF_DESTRUCTION_COOLDOWN_UNTIL.getOrDefault(attackerUuid, 0L);
+				double procChance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.lute_of_destruction_proc_chance, 0.0, 1.0);
+				if (now >= readyAt && procChance > 0.0 && LUTE_OF_DESTRUCTION_LAST_ROLL_TICK.getOrDefault(attackerUuid, -1L) != now) {
+					LUTE_OF_DESTRUCTION_LAST_ROLL_TICK.put(attackerUuid, now);
+					if (serverWorld.random.nextDouble() < procChance) {
+						shouldProc = true;
+						LUTE_OF_DESTRUCTION_PROC_TICK.put(attackerUuid, now);
+						double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_destruction_cooldown_seconds);
+						if (cdSec > 0.0) {
+							LUTE_OF_DESTRUCTION_COOLDOWN_UNTIL.put(attackerUuid, now + Math.max(1L, Math.round(cdSec * 20.0)));
+						}
+					}
+				}
+			}
+			if (shouldProc) {
+				double arcanePower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.ARCANE, attacker).baseValue());
+				double healingPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.HEALING, attacker).baseValue());
+				float arcaneDmg = (float) (arcanePower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_destruction_arcane_ratio)
+						+ healingPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_destruction_healing_ratio));
+				float stunSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_destruction_stun_seconds);
+				Vec3d startPos = new Vec3d(attacker.getX(), attacker.getBodyY(0.6), attacker.getZ());
+				Vec3d targetPos = new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
+				PENDING_LUTE_WIND_CHARGES.add(new PendingLuteWindCharge(
+						serverWorld,
+						attackerUuid,
+						target.getUuid(),
+						startPos,
+						startPos,
+						targetPos,
+						arcaneDmg,
+						stunSec,
+						40
+				));
+				serverWorld.playSound(null, startPos.x, startPos.y, startPos.z,
+						net.minecraft.sound.SoundEvents.ENTITY_WIND_CHARGE_THROW,
+						net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 1.15F);
+			}
+			return;
+		}
+
+		var heavenLute = vao.morerpgitem.item.ModEquipment.LUTE_OF_HEAVEN.item();
+		if (heavenLute != null && stack.isOf(heavenLute) && isHarmfulEffectAllowed(attacker, target)) {
+			UUID attackerUuid = attacker.getUuid();
+			boolean shouldProc = LUTE_OF_HEAVEN_PROC_TICK.getOrDefault(attackerUuid, -1L) == now;
+			if (!shouldProc) {
+				long readyAt = LUTE_OF_HEAVEN_COOLDOWN_UNTIL.getOrDefault(attackerUuid, 0L);
+				double procChance = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.lute_of_heaven_proc_chance, 0.0, 1.0);
+				if (now >= readyAt && procChance > 0.0 && LUTE_OF_HEAVEN_LAST_ROLL_TICK.getOrDefault(attackerUuid, -1L) != now) {
+					LUTE_OF_HEAVEN_LAST_ROLL_TICK.put(attackerUuid, now);
+					if (serverWorld.random.nextDouble() < procChance) {
+						shouldProc = true;
+						LUTE_OF_HEAVEN_PROC_TICK.put(attackerUuid, now);
+						double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_heaven_cooldown_seconds);
+						if (cdSec > 0.0) {
+							LUTE_OF_HEAVEN_COOLDOWN_UNTIL.put(attackerUuid, now + Math.max(1L, Math.round(cdSec * 20.0)));
+						}
+					}
+				}
+			}
+			if (shouldProc) {
+				double arcanePower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.ARCANE, attacker).baseValue());
+				double healingPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.HEALING, attacker).baseValue());
+				float arcaneDmg = (float) (arcanePower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_heaven_arcane_ratio)
+						+ healingPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_heaven_healing_ratio));
+				float shredSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.lute_of_heaven_shred_duration_seconds);
+				Vec3d startPos = new Vec3d(target.getX(), target.getY() + target.getHeight() + 5.0, target.getZ());
+				Vec3d targetPos = new Vec3d(target.getX(), target.getY(), target.getZ());
+				UUID displayUuid = null;
+				var display = net.minecraft.entity.EntityType.BLOCK_DISPLAY.create(serverWorld);
+				if (display != null) {
+					var nbt = new net.minecraft.nbt.NbtCompound();
+					var blockStateNbt = new net.minecraft.nbt.NbtCompound();
+					blockStateNbt.putString("Name", "minecraft:magma_block");
+					nbt.put("block_state", blockStateNbt);
+					display.readNbt(nbt);
+					display.refreshPositionAndAngles(startPos.x - 0.5, startPos.y, startPos.z - 0.5, 0.0F, 0.0F);
+					if (serverWorld.spawnEntity(display)) {
+						displayUuid = display.getUuid();
+					}
+				}
+				PENDING_LUTE_METEORS.add(new PendingLuteMeteor(
+						serverWorld,
+						attackerUuid,
+						target.getUuid(),
+						displayUuid,
+						startPos,
+						targetPos,
+						arcaneDmg,
+						shredSec,
+						25
+				));
+				serverWorld.playSound(null, startPos.x, startPos.y, startPos.z,
+						net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
+						net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.85F);
+			}
+		}
+	}
+
+	/**
+	 * Computes Anubis Sword's damage multiplier:
+	 * (1) +30% damage against targets at or below 50% HP (10s CD).
+	 * (2) Bonus damage on normal hits against Silver Vulnerable targets (1s CD).
+	 */
+	public static float getAnubisSwordBonusMultiplier(LivingEntity attacker, LivingEntity target, boolean isNormalHit) {
+		if (!(attacker.getWorld() instanceof ServerWorld serverWorld) || !attacker.isAlive() || !target.isAlive()) {
+			return 1.0F;
+		}
+		var anubisItem = vao.morerpgitem.item.ModEquipment.ANUBIS_SWORD.item();
+		if (anubisItem == null || !attacker.getMainHandStack().isOf(anubisItem)) {
+			return 1.0F;
+		}
+		long now = serverWorld.getTime();
+		float multiplier = 1.0F;
+
+		double hpThreshold = Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.anubis_sword_execute_hp_threshold, 0.0, 1.0);
+		float maxHp = Math.max(1.0F, target.getMaxHealth());
+		if (target.getHealth() / maxHp <= hpThreshold) {
+			long readyAt = ANUBIS_EXECUTE_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			if (now >= readyAt) {
+				double bonus = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.anubis_sword_execute_bonus_ratio);
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.anubis_sword_execute_cooldown_seconds);
+				if (cdSec > 0.0) {
+					ANUBIS_EXECUTE_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				multiplier += (float) bonus;
+			}
+		}
+
+		if (isNormalHit && hasSilverVulnerable(target)) {
+			long readyAt = ANUBIS_SILVER_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			if (now >= readyAt) {
+				double bonus = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.anubis_sword_silver_vulnerable_bonus_ratio);
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.anubis_sword_silver_vulnerable_cooldown_seconds);
+				if (cdSec > 0.0) {
+					ANUBIS_SILVER_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+				}
+				multiplier += (float) bonus;
+			}
+		}
+
+		return multiplier;
+	}
+
+	private static boolean hasSilverVulnerable(LivingEntity target) {
+		for (StatusEffectInstance inst : target.getStatusEffects()) {
+			var keyOpt = inst.getEffectType().getKey();
+			if (keyOpt.isPresent()) {
+				String path = keyOpt.get().getValue().getPath();
+				if (path.contains("silver_vulnerable")) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Updates Osiris Sword's stacking buff on normal hits:
+	 * +2% Attack Damage, +2% Lifesteal, +1% Armor Penetration per stack (max 12 stacks, 1s CD between stacks,
+	 * expires after 3s without hitting).
+	 */
+	public static void updateOsirisSwordHit(LivingEntity attacker) {
+		if (!(attacker.getWorld() instanceof ServerWorld serverWorld) || !attacker.isAlive() || OSIRIS_ASCENSION.entry == null) {
+			return;
+		}
+		var osirisItem = vao.morerpgitem.item.ModEquipment.OSIRIS_SWORD.item();
+		if (osirisItem == null || !attacker.getMainHandStack().isOf(osirisItem)) {
+			return;
+		}
+		long now = serverWorld.getTime();
+		double inactivitySec = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.osiris_sword_inactivity_seconds);
+		int durationTicks = Math.max(1, (int) Math.round(inactivitySec * 20.0));
+		int maxStacks = Math.max(1, MoreRpgItem.TWEAKS_CONFIG.value.osiris_sword_max_stacks);
+
+		StatusEffectInstance current = attacker.getStatusEffect(OSIRIS_ASCENSION.entry);
+		int currentAmp = current != null ? current.getAmplifier() : -1;
+		int nextAmp = currentAmp;
+
+		long readyAt = OSIRIS_STACK_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+		if (now >= readyAt) {
+			nextAmp = Math.min(maxStacks - 1, currentAmp + 1);
+			double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.osiris_sword_stack_cooldown_seconds);
+			if (cdSec > 0.0) {
+				OSIRIS_STACK_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
+			}
+		}
+		if (nextAmp >= 0) {
+			attacker.addStatusEffect(
+					new StatusEffectInstance(OSIRIS_ASCENSION.entry, durationTicks, nextAmp, false, false, true),
+					attacker
+			);
+		}
+	}
+
+	private static void spawnHarpAuraParticles(
+			ServerWorld world,
+			LivingEntity center,
+			double radius,
+			net.minecraft.particle.ParticleEffect primary,
+			net.minecraft.particle.ParticleEffect secondary
+	) {
+		double y = center.getY() + 0.9;
+		int points = 24;
+		for (int i = 0; i < points; i++) {
+			double angle = (2.0 * Math.PI * i) / points;
+			double px = center.getX() + Math.cos(angle) * radius;
+			double pz = center.getZ() + Math.sin(angle) * radius;
+			world.spawnParticles(primary, px, y, pz, 1, 0.08, 0.15, 0.08, 0.02);
+			if (i % 3 == 0) {
+				world.spawnParticles(secondary, px, y + 0.35, pz, 1, 0.12, 0.2, 0.12, 0.02);
+			}
+		}
+		world.spawnParticles(primary, center.getX(), y, center.getZ(), 18, radius * 0.45, 0.35, radius * 0.45, 0.03);
+	}
+
+	/**
 	 * Applies Mortal Reminder, Ecliping Bow, and Terminus on-hit LivingEntity effects.
 	 */
 	public static void applyRangedArrowOnHitEffects(
@@ -1823,6 +2499,9 @@ public class ModEffects {
 			return;
 		}
 		var weaponStack = projectile.getWeaponStack();
+		if (weaponStack == null || weaponStack.isEmpty()) {
+			return;
+		}
 		long now = attacker.getWorld().getTime();
 
 		var mortalReminderItem = vao.morerpgitem.item.ModEquipment.MORTAL_REMINDER.item();
@@ -1836,6 +2515,51 @@ public class ModEffects {
 				double bleedCdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.mortal_reminder_bleed_cooldown_seconds);
 				if (applyHarmfulEffect(BLEED, target, attacker, bleedSec) && bleedCdSec > 0.0) {
 					MORTAL_REMINDER_BLEED_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(bleedCdSec * 20.0)));
+				}
+			}
+		}
+
+		var infernoItem = vao.morerpgitem.item.ModEquipment.INFERNO_HARP_CROSSBOW.item();
+		if (infernoItem != null && weaponStack.isOf(infernoItem)) {
+			long empoweredTick = INFERNO_HARP_EMPOWERED_TICK.getOrDefault(attacker.getUuid(), -100L);
+			if (now - empoweredTick <= 200L) {
+				float markSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.inferno_harp_crossbow_mark_duration_seconds);
+				applyHarmfulEffect(INFERNO_HARP_MARK, target, attacker, markSec);
+			}
+		}
+
+		var venominagaItem = vao.morerpgitem.item.ModEquipment.VENOMINAGA_HARP_CROSSBOW.item();
+		if (venominagaItem != null && weaponStack.isOf(venominagaItem) && attacker.getWorld() instanceof ServerWorld serverWorld) {
+			long readyAt = VENOMINAGA_HARP_COOLDOWN_UNTIL.getOrDefault(attacker.getUuid(), 0L);
+			if (now >= readyAt && isHarmfulEffectAllowed(attacker, target)) {
+				float poisonSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_poison_duration_seconds);
+				int poisonAmp = Math.max(0, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_poison_amplifier);
+				if (poisonSec > 0.0F) {
+					target.addStatusEffect(
+							new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.POISON, Math.max(1, Math.round(poisonSec * 20.0F)), poisonAmp, false, true, true),
+							attacker
+					);
+				}
+				float shredSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_armor_shred_duration_seconds);
+				applyArmorShred(target, attacker, shredSec, 0);
+
+				double radius = Math.max(0.5, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_radius_blocks);
+				float buffSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_buff_duration_seconds);
+				double healingPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.HEALING, attacker).baseValue());
+				float healAmount = (float) (healingPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_heal_power_ratio));
+				for (LivingEntity ally : ModSpells.collectHelpfulTargets(serverWorld, attacker, radius, radius)) {
+					if (buffSec > 0.0F) {
+						applyBeneficialEffect(VENOMINAGA_HARP_GRACE, ally, attacker, buffSec);
+					}
+					if (healAmount > 0.0F) {
+						ally.heal(healAmount);
+					}
+				}
+				spawnHarpAuraParticles(serverWorld, attacker, radius, ParticleTypes.HAPPY_VILLAGER, ParticleTypes.NOTE);
+
+				double cdSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.venominaga_harp_crossbow_cooldown_seconds);
+				if (cdSec > 0.0) {
+					VENOMINAGA_HARP_COOLDOWN_UNTIL.put(attacker.getUuid(), now + Math.max(1L, Math.round(cdSec * 20.0)));
 				}
 			}
 		}
@@ -1961,14 +2685,18 @@ public class ModEffects {
 			}
 			PENDING_DOMINIK_ARROWS.remove(pending);
 			if (pending.world().getEntity(pending.shooterUuid()) instanceof LivingEntity shooter && shooter.isAlive()) {
+				var vel = pending.velocity();
+				if (vel.lengthSquared() < 1.0E-4) {
+					continue;
+				}
 				var extra = new net.minecraft.entity.projectile.ArrowEntity(pending.world(), shooter, pending.arrowStack(), pending.weaponStack());
 				extra.setPosition(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
-				var vel = pending.velocity();
 				extra.setVelocity(vel.x, vel.y, vel.z, (float) vel.length(), 2.0F);
 				extra.setDamage(pending.damage());
 				extra.setCritical(pending.critical());
-				extra.pickupType = net.minecraft.entity.projectile.PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
+				extra.pickupType = net.minecraft.entity.projectile.PersistentProjectileEntity.PickupPermission.DISALLOWED;
 				((vao.morerpgitem.mixin.PersistentProjectileEntityAccessor) extra).morerpgitem$setPierceLevel((byte) 1);
+				extra.addCommandTag(RANGED_PROJECTILE_PROCESSED_TAG);
 				DOMINIK_BONUS_ARROWS.add(extra.getUuid());
 				pending.world().spawnEntity(extra);
 				pending.world().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
@@ -2970,11 +3698,636 @@ public class ModEffects {
 		);
 	}
 
+	private static final java.util.List<PendingLuteWindCharge> PENDING_LUTE_WIND_CHARGES = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final java.util.List<PendingLuteMeteor> PENDING_LUTE_METEORS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	private static final class PendingLuteWindCharge {
+		final ServerWorld world;
+		final UUID attackerUuid;
+		final UUID targetUuid;
+		final Vec3d launchPos;
+		Vec3d currentPos;
+		Vec3d lastTargetPos;
+		final float arcaneDamage;
+		final float stunSeconds;
+		int ticksRemaining;
+
+		PendingLuteWindCharge(
+				ServerWorld world,
+				UUID attackerUuid,
+				UUID targetUuid,
+				Vec3d launchPos,
+				Vec3d currentPos,
+				Vec3d lastTargetPos,
+				float arcaneDamage,
+				float stunSeconds,
+				int ticksRemaining
+		) {
+			this.world = world;
+			this.attackerUuid = attackerUuid;
+			this.targetUuid = targetUuid;
+			this.launchPos = launchPos;
+			this.currentPos = currentPos;
+			this.lastTargetPos = lastTargetPos;
+			this.arcaneDamage = arcaneDamage;
+			this.stunSeconds = stunSeconds;
+			this.ticksRemaining = ticksRemaining;
+		}
+	}
+
+	private static final class PendingLuteMeteor {
+		final ServerWorld world;
+		final UUID attackerUuid;
+		final UUID targetUuid;
+		final UUID displayUuid;
+		Vec3d currentPos;
+		Vec3d lastTargetPos;
+		final float arcaneDamage;
+		final float shredSeconds;
+		int ticksRemaining;
+
+		PendingLuteMeteor(
+				ServerWorld world,
+				UUID attackerUuid,
+				UUID targetUuid,
+				UUID displayUuid,
+				Vec3d currentPos,
+				Vec3d lastTargetPos,
+				float arcaneDamage,
+				float shredSeconds,
+				int ticksRemaining
+		) {
+			this.world = world;
+			this.attackerUuid = attackerUuid;
+			this.targetUuid = targetUuid;
+			this.displayUuid = displayUuid;
+			this.currentPos = currentPos;
+			this.lastTargetPos = lastTargetPos;
+			this.arcaneDamage = arcaneDamage;
+			this.shredSeconds = shredSeconds;
+			this.ticksRemaining = ticksRemaining;
+		}
+	}
+
+	private static void tickPendingLuteProjectiles() {
+		if (!PENDING_LUTE_WIND_CHARGES.isEmpty()) {
+			for (PendingLuteWindCharge proj : PENDING_LUTE_WIND_CHARGES) {
+				proj.ticksRemaining--;
+				Entity targetEntity = proj.world.getEntity(proj.targetUuid);
+				if (targetEntity instanceof LivingEntity livingTarget && livingTarget.isAlive() && !livingTarget.isRemoved()) {
+					proj.lastTargetPos = new Vec3d(livingTarget.getX(), livingTarget.getBodyY(0.5), livingTarget.getZ());
+				}
+				Vec3d toTarget = proj.lastTargetPos.subtract(proj.currentPos);
+				double dist = toTarget.length();
+				double step = 1.35;
+				boolean arrived = dist <= step || proj.ticksRemaining <= 0;
+				if (!arrived) {
+					proj.currentPos = proj.currentPos.add(toTarget.normalize().multiply(step));
+					proj.world.spawnParticles(ParticleTypes.CLOUD, proj.currentPos.x, proj.currentPos.y, proj.currentPos.z, 2, 0.08, 0.08, 0.08, 0.01);
+					proj.world.spawnParticles(ParticleTypes.SMALL_GUST, proj.currentPos.x, proj.currentPos.y, proj.currentPos.z, 1, 0.04, 0.04, 0.04, 0.0);
+					continue;
+				}
+				PENDING_LUTE_WIND_CHARGES.remove(proj);
+				Vec3d impactPos = proj.lastTargetPos;
+				proj.world.spawnParticles(ParticleTypes.GUST_EMITTER_SMALL, impactPos.x, impactPos.y, impactPos.z, 1, 0.0, 0.0, 0.0, 0.0);
+				proj.world.playSound(null, impactPos.x, impactPos.y, impactPos.z,
+						net.minecraft.sound.SoundEvents.ENTITY_WIND_CHARGE_WIND_BURST.value(),
+						net.minecraft.sound.SoundCategory.PLAYERS, 0.9F, 1.1F);
+				if (targetEntity instanceof LivingEntity livingTarget && livingTarget.isAlive() && !livingTarget.isRemoved()) {
+					double dx = proj.launchPos.x - livingTarget.getX();
+					double dz = proj.launchPos.z - livingTarget.getZ();
+					livingTarget.takeKnockback(0.45, dx, dz);
+					Entity attackerEntity = proj.world.getEntity(proj.attackerUuid);
+					if (attackerEntity instanceof LivingEntity livingAttacker && livingAttacker.isAlive() && !livingAttacker.isRemoved()
+							&& isHarmfulEffectAllowed(livingAttacker, livingTarget)) {
+						if (proj.stunSeconds > 0.0F) {
+							applyHarmfulEffect(STUN, livingTarget, livingAttacker, proj.stunSeconds);
+						}
+						if (proj.arcaneDamage > 0.0F) {
+							LUTE_PROC_IN_PROGRESS.add(livingAttacker.getUuid());
+							try {
+								livingTarget.damage(net.spell_power.api.SpellDamageSource.create(SpellSchools.ARCANE, livingAttacker), proj.arcaneDamage);
+							} finally {
+								LUTE_PROC_IN_PROGRESS.remove(livingAttacker.getUuid());
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if (!PENDING_LUTE_METEORS.isEmpty()) {
+			var magmaParticle = new net.minecraft.particle.BlockStateParticleEffect(
+					ParticleTypes.FALLING_DUST,
+					net.minecraft.block.Blocks.MAGMA_BLOCK.getDefaultState()
+			);
+			for (PendingLuteMeteor meteor : PENDING_LUTE_METEORS) {
+				meteor.ticksRemaining--;
+				Entity targetEntity = meteor.world.getEntity(meteor.targetUuid);
+				if (targetEntity instanceof LivingEntity livingTarget && livingTarget.isAlive() && !livingTarget.isRemoved()) {
+					meteor.lastTargetPos = new Vec3d(livingTarget.getX(), livingTarget.getY(), livingTarget.getZ());
+				}
+				double fallSpeed = 0.65;
+				meteor.currentPos = new Vec3d(meteor.lastTargetPos.x, meteor.currentPos.y - fallSpeed, meteor.lastTargetPos.z);
+				Entity displayEntity = meteor.displayUuid != null ? meteor.world.getEntity(meteor.displayUuid) : null;
+				boolean impacted = meteor.currentPos.y <= meteor.lastTargetPos.y + 0.4 || meteor.ticksRemaining <= 0;
+				if (!impacted) {
+					if (displayEntity != null && !displayEntity.isRemoved()) {
+						displayEntity.setPosition(meteor.currentPos.x - 0.5, meteor.currentPos.y, meteor.currentPos.z - 0.5);
+					}
+					meteor.world.spawnParticles(magmaParticle, meteor.currentPos.x, meteor.currentPos.y + 0.5, meteor.currentPos.z, 4, 0.25, 0.15, 0.25, 0.02);
+					meteor.world.spawnParticles(ParticleTypes.FLAME, meteor.currentPos.x, meteor.currentPos.y + 0.5, meteor.currentPos.z, 3, 0.2, 0.15, 0.2, 0.02);
+					continue;
+				}
+				PENDING_LUTE_METEORS.remove(meteor);
+				if (displayEntity != null && !displayEntity.isRemoved()) {
+					displayEntity.discard();
+				}
+				Vec3d impactPos = meteor.lastTargetPos;
+				meteor.world.spawnParticles(ParticleTypes.LAVA, impactPos.x, impactPos.y + 0.5, impactPos.z, 10, 0.4, 0.3, 0.4, 0.05);
+				meteor.world.spawnParticles(ParticleTypes.EXPLOSION, impactPos.x, impactPos.y + 0.5, impactPos.z, 1, 0.0, 0.0, 0.0, 0.0);
+				meteor.world.playSound(null, impactPos.x, impactPos.y, impactPos.z,
+						net.minecraft.sound.SoundEvents.ENTITY_GENERIC_EXPLODE.value(),
+						net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.2F);
+				if (targetEntity instanceof LivingEntity livingTarget && livingTarget.isAlive() && !livingTarget.isRemoved()) {
+					Entity attackerEntity = meteor.world.getEntity(meteor.attackerUuid);
+					if (attackerEntity instanceof LivingEntity livingAttacker && livingAttacker.isAlive() && !livingAttacker.isRemoved()
+							&& isHarmfulEffectAllowed(livingAttacker, livingTarget)) {
+						if (meteor.shredSeconds > 0.0F) {
+							applyHarmfulEffect(HEAVEN_METEOR_SHRED, livingTarget, livingAttacker, meteor.shredSeconds);
+						}
+						if (meteor.arcaneDamage > 0.0F) {
+							LUTE_PROC_IN_PROGRESS.add(livingAttacker.getUuid());
+							try {
+								livingTarget.damage(net.spell_power.api.SpellDamageSource.create(SpellSchools.ARCANE, livingAttacker), meteor.arcaneDamage);
+							} finally {
+								LUTE_PROC_IN_PROGRESS.remove(livingAttacker.getUuid());
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Clears all static runtime cooldowns, tracked projectiles, and world references when a server stops,
+	 * preventing cross-world cooldown lockouts and ServerWorld memory leaks in singleplayer.
+	 */
+	public static void clearServerRuntimeState() {
+		MORTAL_REMINDER_BLEED_COOLDOWN_UNTIL.clear();
+		ECLIPING_BOW_COOLDOWN_UNTIL.clear();
+		INFERNO_HARP_COOLDOWN_UNTIL.clear();
+		INFERNO_HARP_EMPOWERED_TICK.clear();
+		VENOMINAGA_HARP_COOLDOWN_UNTIL.clear();
+		ECLIPING_TRACKED_ARROWS.clear();
+		TERMINUS_TRACKED_ARROWS.clear();
+		TERMINUS_STACKS.clear();
+		TERMINUS_EXPIRES_AT.clear();
+		INFERNO_HARP_ATTACK_SPEED_BUFFS.clear();
+		DOMINIK_BONUS_ARROWS.clear();
+		PENDING_DOMINIK_ARROWS.clear();
+		GAUNBOW_COOLDOWN_UNTIL.clear();
+		FAFNIR_COOLDOWN_UNTIL.clear();
+		LONGINUS_COOLDOWN_UNTIL.clear();
+		DINISTER_COOLDOWN_UNTIL.clear();
+		CURSE_OF_DEATH_COOLDOWN_UNTIL.clear();
+		FROST_HAMMER_COOLDOWN_UNTIL.clear();
+		ECLIPSE_COOLDOWN_UNTIL.clear();
+		SUNDERED_SKY_COOLDOWN_UNTIL.clear();
+		NIGHT_HARVESTER_COOLDOWN_UNTIL.clear();
+		CLEAVE_SPLASH_COOLDOWN_UNTIL.clear();
+		GALLANT_RAPIER_COOLDOWN_UNTIL.clear();
+		DISCIPLINED_RAPIER_COOLDOWN_UNTIL.clear();
+		GORE_DRINKER_COOLDOWN_UNTIL.clear();
+		STRIPE_BREAKER_COOLDOWN_UNTIL.clear();
+		LYRE_OF_BURNING_SUN_HEAL_COOLDOWN_UNTIL.clear();
+		LYRE_OF_CHAOS_PROC_COOLDOWN_UNTIL.clear();
+		ANUBIS_EXECUTE_COOLDOWN_UNTIL.clear();
+		ANUBIS_SILVER_COOLDOWN_UNTIL.clear();
+		OSIRIS_STACK_COOLDOWN_UNTIL.clear();
+		LUTE_OF_DESTRUCTION_COOLDOWN_UNTIL.clear();
+		LUTE_OF_DESTRUCTION_LAST_ROLL_TICK.clear();
+		LUTE_OF_DESTRUCTION_PROC_TICK.clear();
+		LUTE_OF_HEAVEN_COOLDOWN_UNTIL.clear();
+		LUTE_OF_HEAVEN_LAST_ROLL_TICK.clear();
+		LUTE_OF_HEAVEN_PROC_TICK.clear();
+		BLACKFIRE_TORCH_COOLDOWN_UNTIL.clear();
+		BLACKFIRE_TORCH_LAST_ROLL_TICK.clear();
+		BLACKFIRE_TORCH_PROC_TICK.clear();
+		SERAPHS_HEAL_COOLDOWN_UNTIL.clear();
+		SERAPHS_HEAL_LAST_ROLL_TICK.clear();
+		SERAPHS_HEAL_PROC_TICK.clear();
+		SERAPHS_LIGHTNING_COOLDOWN_UNTIL.clear();
+		SERAPHS_LIGHTNING_LAST_ROLL_TICK.clear();
+		SERAPHS_LIGHTNING_PROC_TICK.clear();
+		BLIZZARD_FROST_COOLDOWN_UNTIL.clear();
+		BLIZZARD_FROST_LAST_ROLL_TICK.clear();
+		BLIZZARD_FROST_PROC_TICK.clear();
+		BLIZZARD_AIR_COOLDOWN_UNTIL.clear();
+		BLIZZARD_AIR_LAST_ROLL_TICK.clear();
+		BLIZZARD_AIR_PROC_TICK.clear();
+		GAIA_EARTH_COOLDOWN_UNTIL.clear();
+		GAIA_EARTH_LAST_ROLL_TICK.clear();
+		GAIA_EARTH_PROC_TICK.clear();
+		GAIA_WATER_COOLDOWN_UNTIL.clear();
+		GAIA_WATER_LAST_ROLL_TICK.clear();
+		GAIA_WATER_PROC_TICK.clear();
+		SERAPH_ACTIVE_SHIELDS.clear();
+		PENDING_BLACKFIRE_BURNS.clear();
+		LUTE_PROC_IN_PROGRESS.clear();
+		HULLBREAKER_HIT_COUNTS.clear();
+		ECLIPSE_HIT_COUNTS.clear();
+		DISCIPLINED_RAPIER_HIT_COUNTS.clear();
+		GNOLL_CLEAVER_HIT_COUNTS.clear();
+		BLACK_HOLE_GAUNTLET_HIT_COUNTS.clear();
+		GNOLL_CLEAVER_LAST_HIT_TICK.clear();
+		ECLIPSE_ACTIVE_SHIELDS.clear();
+		HULLBREAKER_SLAM_IN_PROGRESS.clear();
+		WEAPON_SPLASH_IN_PROGRESS.clear();
+		PENDING_VANILLA_MELEE_CRITS.clear();
+		PENDING_LUTE_WIND_CHARGES.clear();
+		PENDING_LUTE_METEORS.clear();
+	}
+
+	private static boolean tryRollTickProc(
+			ServerWorld world,
+			UUID attackerUuid,
+			long now,
+			Map<UUID, Long> cooldownMap,
+			Map<UUID, Long> lastRollMap,
+			Map<UUID, Long> procTickMap,
+			double procChance,
+			double cooldownSeconds
+	) {
+		if (procTickMap.getOrDefault(attackerUuid, -1L) == now) {
+			return true;
+		}
+		long readyAt = cooldownMap.getOrDefault(attackerUuid, 0L);
+		double clampedChance = Math.clamp(procChance, 0.0, 1.0);
+		if (now < readyAt || clampedChance <= 0.0 || lastRollMap.getOrDefault(attackerUuid, -1L) == now) {
+			return false;
+		}
+		lastRollMap.put(attackerUuid, now);
+		if (world.random.nextDouble() >= clampedChance) {
+			return false;
+		}
+		procTickMap.put(attackerUuid, now);
+		if (cooldownSeconds > 0.0) {
+			cooldownMap.put(attackerUuid, now + Math.max(1L, Math.round(cooldownSeconds * 20.0)));
+		}
+		return true;
+	}
+
+	private static String getDamageTypePath(DamageSource source) {
+		return source.getTypeRegistryEntry().getKey()
+				.map(k -> k.getValue().getPath())
+				.orElse("");
+	}
+
+	/**
+	 * Applies passives for BlackFire Torch, Seraph's Embrace (damage), Blizzard Rod, and Gaia's Power.
+	 */
+	public static void onStaffSpellOrSkillDamage(LivingEntity attacker, LivingEntity target, DamageSource source) {
+		if (!(attacker.getWorld() instanceof ServerWorld serverWorld) || !attacker.isAlive() || !target.isAlive()) {
+			return;
+		}
+		if (LUTE_PROC_IN_PROGRESS.contains(attacker.getUuid())) {
+			return;
+		}
+		var stack = attacker.getMainHandStack();
+		if (stack.isEmpty()) {
+			return;
+		}
+		long now = serverWorld.getTime();
+		UUID attackerUuid = attacker.getUuid();
+		String typePath = getDamageTypePath(source);
+
+		var blackfireTorch = vao.morerpgitem.item.ModEquipment.BLACKFIRE_TORCH.item();
+		if (blackfireTorch != null && stack.isOf(blackfireTorch) && isHarmfulEffectAllowed(attacker, target)) {
+			boolean isArcane = typePath.contains("arcane");
+			boolean isFire = source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FIRE) || typePath.contains("fire");
+			if ((isArcane || isFire) && tryRollTickProc(
+					serverWorld,
+					attackerUuid,
+					now,
+					BLACKFIRE_TORCH_COOLDOWN_UNTIL,
+					BLACKFIRE_TORCH_LAST_ROLL_TICK,
+					BLACKFIRE_TORCH_PROC_TICK,
+					MoreRpgItem.TWEAKS_CONFIG.value.blackfire_torch_proc_chance,
+					MoreRpgItem.TWEAKS_CONFIG.value.blackfire_torch_cooldown_seconds
+			)) {
+				double durationSec = Math.max(1.0, MoreRpgItem.TWEAKS_CONFIG.value.blackfire_torch_burn_duration_seconds);
+				int totalSeconds = Math.max(1, (int) Math.round(durationSec));
+				double ratio = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.blackfire_torch_power_dps_ratio);
+				var school = isFire ? SpellSchools.FIRE : SpellSchools.ARCANE;
+				double power = Math.max(0.0, SpellPower.getSpellPower(school, attacker).baseValue());
+				float dps = (float) (power * ratio);
+				applyHarmfulEffect(BLACKFIRE_BURN, target, attacker, (float) durationSec);
+				if (dps > 0.0F) {
+					PENDING_BLACKFIRE_BURNS.add(new PendingBlackfireBurn(
+							serverWorld, attackerUuid, target.getUuid(), dps, isFire, totalSeconds, now + 20L
+					));
+				}
+				serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getBodyY(0.5), target.getZ(), 10, 0.3, 0.4, 0.3, 0.03);
+				serverWorld.spawnParticles(ParticleTypes.WITCH, target.getX(), target.getBodyY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
+			}
+			return;
+		}
+
+		var seraphsEmbrace = vao.morerpgitem.item.ModEquipment.SERAPHS_EMBRACE.item();
+		if (seraphsEmbrace != null && stack.isOf(seraphsEmbrace) && isHarmfulEffectAllowed(attacker, target)) {
+			if (tryRollTickProc(
+					serverWorld,
+					attackerUuid,
+					now,
+					SERAPHS_LIGHTNING_COOLDOWN_UNTIL,
+					SERAPHS_LIGHTNING_LAST_ROLL_TICK,
+					SERAPHS_LIGHTNING_PROC_TICK,
+					MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_lightning_proc_chance,
+					MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_lightning_cooldown_seconds
+			)) {
+				double lightningPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.LIGHTNING, attacker).baseValue());
+				double pctPerPower = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_lightning_max_hp_per_power_percent);
+				double maxHpFraction = Math.clamp((lightningPower * pctPerPower) / 100.0, 0.0, 1.0);
+				float boltDmg = (float) (target.getMaxHealth() * maxHpFraction);
+				var bolt = net.minecraft.entity.EntityType.LIGHTNING_BOLT.create(serverWorld);
+				if (bolt != null) {
+					bolt.refreshPositionAfterTeleport(target.getX(), target.getY(), target.getZ());
+					bolt.setCosmetic(true);
+					serverWorld.spawnEntity(bolt);
+				}
+				if (boltDmg > 0.0F) {
+					LUTE_PROC_IN_PROGRESS.add(attackerUuid);
+					try {
+						target.damage(SpellDamageSource.create(SpellSchools.LIGHTNING, attacker), boltDmg);
+					} finally {
+						LUTE_PROC_IN_PROGRESS.remove(attackerUuid);
+					}
+				}
+			}
+			return;
+		}
+
+		var blizzardRod = vao.morerpgitem.item.ModEquipment.BLIZZARD_ROD.item();
+		if (blizzardRod != null && stack.isOf(blizzardRod) && isHarmfulEffectAllowed(attacker, target)) {
+			boolean isFrost = source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FREEZING) || typePath.contains("frost");
+			boolean isAir = typePath.contains("air") || typePath.contains("wind");
+			if (isFrost && tryRollTickProc(
+					serverWorld,
+					attackerUuid,
+					now,
+					BLIZZARD_FROST_COOLDOWN_UNTIL,
+					BLIZZARD_FROST_LAST_ROLL_TICK,
+					BLIZZARD_FROST_PROC_TICK,
+					MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_frost_proc_chance,
+					MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_frost_cooldown_seconds
+			)) {
+				double slowSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_frost_slow_duration_seconds);
+				if (slowSec > 0.0) {
+					target.addStatusEffect(new StatusEffectInstance(
+							net.minecraft.entity.effect.StatusEffects.SLOWNESS,
+							Math.max(1, (int) Math.round(slowSec * 20.0)),
+							2
+					), attacker);
+				}
+				double frostPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.FROST, attacker).baseValue());
+				float bonusDmg = (float) (frostPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_frost_bonus_ratio));
+				serverWorld.spawnParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getBodyY(0.5), target.getZ(), 14, 0.35, 0.4, 0.35, 0.04);
+				if (bonusDmg > 0.0F) {
+					LUTE_PROC_IN_PROGRESS.add(attackerUuid);
+					try {
+						target.damage(SpellDamageSource.create(SpellSchools.FROST, attacker), bonusDmg);
+					} finally {
+						LUTE_PROC_IN_PROGRESS.remove(attackerUuid);
+					}
+				}
+			}
+			if (isAir && tryRollTickProc(
+					serverWorld,
+					attackerUuid,
+					now,
+					BLIZZARD_AIR_COOLDOWN_UNTIL,
+					BLIZZARD_AIR_LAST_ROLL_TICK,
+					BLIZZARD_AIR_PROC_TICK,
+					MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_air_proc_chance,
+					MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_air_cooldown_seconds
+			)) {
+				float critSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_air_crit_duration_seconds);
+				if (critSec > 0.0F) {
+					applyBeneficialEffect(BLIZZARD_WIND_CRIT, attacker, attacker, critSec);
+				}
+				double fatigueSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.blizzard_rod_air_fatigue_duration_seconds);
+				if (fatigueSec > 0.0) {
+					target.addStatusEffect(new StatusEffectInstance(
+							net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE,
+							Math.max(1, (int) Math.round(fatigueSec * 20.0)),
+							2
+					), attacker);
+				}
+				// Knock target ~5 blocks upward
+				var vel = target.getVelocity();
+				target.setVelocity(vel.x, Math.max(vel.y, 1.02), vel.z);
+				target.velocityModified = true;
+				serverWorld.spawnParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.3, target.getZ(), 12, 0.3, 0.2, 0.3, 0.06);
+			}
+			return;
+		}
+
+		var gaiaPower = vao.morerpgitem.item.ModEquipment.GAIA_POWER.item();
+		if (gaiaPower != null && stack.isOf(gaiaPower) && isHarmfulEffectAllowed(attacker, target)) {
+			boolean isEarth = typePath.contains("earth") || typePath.contains("terra");
+			boolean isWater = typePath.contains("water") || typePath.contains("aqua");
+			if (isEarth && tryRollTickProc(
+					serverWorld,
+					attackerUuid,
+					now,
+					GAIA_EARTH_COOLDOWN_UNTIL,
+					GAIA_EARTH_LAST_ROLL_TICK,
+					GAIA_EARTH_PROC_TICK,
+					MoreRpgItem.TWEAKS_CONFIG.value.gaia_power_earth_proc_chance,
+					MoreRpgItem.TWEAKS_CONFIG.value.gaia_power_earth_cooldown_seconds
+			)) {
+				double durSec = Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.gaia_power_earth_duration_seconds);
+				if (durSec > 0.0) {
+					target.addStatusEffect(new StatusEffectInstance(
+							net.minecraft.entity.effect.StatusEffects.POISON,
+							Math.max(1, (int) Math.round(durSec * 20.0)),
+							2
+					), attacker);
+					applyHarmfulEffect(SOFTEN, target, attacker, (float) durSec);
+				}
+				serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getBodyY(0.5), target.getZ(), 10, 0.35, 0.4, 0.35, 0.04);
+			}
+			if (isWater && tryRollTickProc(
+					serverWorld,
+					attackerUuid,
+					now,
+					GAIA_WATER_COOLDOWN_UNTIL,
+					GAIA_WATER_LAST_ROLL_TICK,
+					GAIA_WATER_PROC_TICK,
+					MoreRpgItem.TWEAKS_CONFIG.value.gaia_power_water_proc_chance,
+					MoreRpgItem.TWEAKS_CONFIG.value.gaia_power_water_cooldown_seconds
+			)) {
+				float durSec = (float) Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.gaia_power_water_duration_seconds);
+				if (durSec > 0.0F) {
+					applyBeneficialEffect(GAIA_WATER_HASTE, attacker, attacker, durSec);
+					target.addStatusEffect(new StatusEffectInstance(
+							net.minecraft.entity.effect.StatusEffects.WEAKNESS,
+							Math.max(1, (int) Math.round(durSec * 20.0)),
+							2
+					), attacker);
+				}
+				double dx = attacker.getX() - target.getX();
+				double dz = attacker.getZ() - target.getZ();
+				target.takeKnockback(1.15, dx, dz);
+				serverWorld.spawnParticles(ParticleTypes.SPLASH, target.getX(), target.getBodyY(0.5), target.getZ(), 14, 0.35, 0.4, 0.35, 0.08);
+			}
+		}
+	}
+
+	/**
+	 * Applies Seraph's Embrace healing passive: 20% chance on healing an ally to grant (10% Healing Power) Absorption hearts (30s CD).
+	 */
+	public static void onSeraphEmbraceSpellHeal(LivingEntity healer, LivingEntity ally) {
+		if (!(healer.getWorld() instanceof ServerWorld serverWorld) || !healer.isAlive() || !ally.isAlive()) {
+			return;
+		}
+		if (healer == ally) {
+			return;
+		}
+		var seraphsEmbrace = vao.morerpgitem.item.ModEquipment.SERAPHS_EMBRACE.item();
+		if (seraphsEmbrace == null || !isHoldingWeapon(healer, seraphsEmbrace)) {
+			return;
+		}
+		long now = serverWorld.getTime();
+		if (!tryRollTickProc(
+				serverWorld,
+				healer.getUuid(),
+				now,
+				SERAPHS_HEAL_COOLDOWN_UNTIL,
+				SERAPHS_HEAL_LAST_ROLL_TICK,
+				SERAPHS_HEAL_PROC_TICK,
+				MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_heal_proc_chance,
+				MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_heal_cooldown_seconds
+		)) {
+			return;
+		}
+		double healingPower = Math.max(0.0, SpellPower.getSpellPower(SpellSchools.HEALING, healer).baseValue());
+		float absorption = (float) (healingPower * Math.max(0.0, MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_absorption_healing_ratio));
+		double durationSec = Math.max(1.0, MoreRpgItem.TWEAKS_CONFIG.value.seraphs_embrace_absorption_duration_seconds);
+		if (absorption > 0.0F) {
+			clearSeraphShield(ally);
+			setTemporaryAttributeModifier(
+					ally,
+					EntityAttributes.GENERIC_MAX_ABSORPTION,
+					SERAPH_MAX_ABSORPTION_MODIFIER_ID,
+					absorption,
+					EntityAttributeModifier.Operation.ADD_VALUE,
+					true
+			);
+			ally.setAbsorptionAmount(Math.min(ally.getMaxAbsorption(), ally.getAbsorptionAmount() + absorption));
+			int durationTicks = Math.max(1, (int) Math.round(durationSec * 20.0));
+			applyBeneficialEffect(SERAPHS_AEGIS, ally, healer, (float) durationSec);
+			SERAPH_ACTIVE_SHIELDS.put(ally.getUuid(), new ActiveSeraphShield(serverWorld, now + durationTicks, absorption));
+			serverWorld.spawnParticles(ParticleTypes.HEART, ally.getX(), ally.getBodyY(0.8), ally.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
+		}
+	}
+
+	private static void clearSeraphShield(LivingEntity entity) {
+		ActiveSeraphShield previous = SERAPH_ACTIVE_SHIELDS.remove(entity.getUuid());
+		if (previous != null) {
+			entity.setAbsorptionAmount(Math.max(0.0F, entity.getAbsorptionAmount() - previous.bonusAbsorption()));
+		}
+		setTemporaryAttributeModifier(
+				entity,
+				EntityAttributes.GENERIC_MAX_ABSORPTION,
+				SERAPH_MAX_ABSORPTION_MODIFIER_ID,
+				0.0,
+				EntityAttributeModifier.Operation.ADD_VALUE,
+				false
+		);
+		entity.setAbsorptionAmount(Math.min(entity.getAbsorptionAmount(), entity.getMaxAbsorption()));
+	}
+
+	private static void tickSeraphActiveShields() {
+		if (SERAPH_ACTIVE_SHIELDS.isEmpty()) {
+			return;
+		}
+		for (var entry : List.copyOf(SERAPH_ACTIVE_SHIELDS.entrySet())) {
+			UUID uuid = entry.getKey();
+			ActiveSeraphShield shield = entry.getValue();
+			Entity entity = shield.world().getEntity(uuid);
+			if (!(entity instanceof LivingEntity living) || !living.isAlive() || shield.world().getTime() >= shield.expireTick()) {
+				if (entity instanceof LivingEntity living) {
+					clearSeraphShield(living);
+				} else {
+					SERAPH_ACTIVE_SHIELDS.remove(uuid);
+				}
+			}
+		}
+	}
+
+	private static void tickPendingBlackfireBurns() {
+		if (PENDING_BLACKFIRE_BURNS.isEmpty()) {
+			return;
+		}
+		for (PendingBlackfireBurn burn : PENDING_BLACKFIRE_BURNS) {
+			long now = burn.world.getTime();
+			if (now < burn.nextTickAt) {
+				continue;
+			}
+			Entity targetEntity = burn.world.getEntity(burn.targetUuid);
+			if (!(targetEntity instanceof LivingEntity livingTarget) || !livingTarget.isAlive() || livingTarget.isRemoved()) {
+				PENDING_BLACKFIRE_BURNS.remove(burn);
+				continue;
+			}
+			Entity attackerEntity = burn.world.getEntity(burn.attackerUuid);
+			if (attackerEntity instanceof LivingEntity livingAttacker && livingAttacker.isAlive() && !livingAttacker.isRemoved()
+					&& isHarmfulEffectAllowed(livingAttacker, livingTarget)) {
+				var school = burn.isFire ? SpellSchools.FIRE : SpellSchools.ARCANE;
+				LUTE_PROC_IN_PROGRESS.add(livingAttacker.getUuid());
+				try {
+					livingTarget.damage(SpellDamageSource.create(school, livingAttacker), burn.damagePerSecond);
+				} finally {
+					LUTE_PROC_IN_PROGRESS.remove(livingAttacker.getUuid());
+				}
+				burn.world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, livingTarget.getX(), livingTarget.getBodyY(0.5), livingTarget.getZ(), 4, 0.25, 0.3, 0.25, 0.02);
+			}
+			burn.remainingSeconds--;
+			burn.nextTickAt = now + 20L;
+			if (burn.remainingSeconds <= 0) {
+				PENDING_BLACKFIRE_BURNS.remove(burn);
+			}
+		}
+	}
+
 	/**
 	 * Synchronizes dynamic held-weapon passives and expires timed weapon shields/counters for all online players.
 	 */
 	public static void tickServerWeaponPassives(MinecraftServer server) {
 		tickTrackedRangedArrows(server);
+		tickPendingLuteProjectiles();
+		tickPendingBlackfireBurns();
+		tickSeraphActiveShields();
+		for (var entry : List.copyOf(INFERNO_HARP_ATTACK_SPEED_BUFFS.entrySet())) {
+			UUID entityId = entry.getKey();
+			TimedAttackSpeedBuff buff = entry.getValue();
+			Entity entity = buff.world().getEntity(entityId);
+			if (!(entity instanceof LivingEntity living) || !living.isAlive() || buff.world().getTime() >= buff.expireTick()) {
+				INFERNO_HARP_ATTACK_SPEED_BUFFS.remove(entityId);
+				if (entity instanceof LivingEntity living) {
+					setTemporaryAttributeModifier(
+							living,
+							EntityAttributes.GENERIC_ATTACK_SPEED,
+							INFERNO_HARP_ATTACK_SPEED_MODIFIER_ID,
+							0.0,
+							EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+							false
+					);
+				}
+			}
+		}
 		var phantomDancerItem = vao.morerpgitem.item.ModEquipment.PHANTOM_DANCER.item();
 		var umbralGlaiveItem = vao.morerpgitem.item.ModEquipment.UMBRAL_GLAIVE.item();
 		var blackHoleItem = vao.morerpgitem.item.ModEquipment.BLACK_HOLE_GAUNTLET.item();

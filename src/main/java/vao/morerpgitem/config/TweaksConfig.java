@@ -858,4 +858,253 @@ public class TweaksConfig {
 	 * Maximum lifetime in seconds for tracked empowered bow arrows before cleanup/removal.
 	 */
 	public double ranged_empowered_arrow_timeout_seconds = 10.0;
+
+	/**
+	 * Chance on shot for Inferno Harp Crossbow to trigger its empowered volley (1.0 = 100%).
+	 */
+	public double inferno_harp_crossbow_proc_chance = 1.0;
+
+	/**
+	 * Duration in seconds of Inferno Harp Crossbow's ally buff.
+	 */
+	public double inferno_harp_crossbow_buff_duration_seconds = 10.0;
+
+	/**
+	 * Duration in seconds of Inferno Harp Crossbow's vulnerability mark on hit targets.
+	 */
+	public double inferno_harp_crossbow_mark_duration_seconds = 10.0;
+
+	/**
+	 * Bonus Ranged and Spell damage taken by targets marked by Inferno Harp Crossbow (0.15 = +15%).
+	 */
+	public double inferno_harp_crossbow_mark_damage_bonus = 0.15;
+
+	/**
+	 * Cooldown in seconds for Inferno Harp Crossbow's empowered shot.
+	 */
+	public double inferno_harp_crossbow_cooldown_seconds = 20.0;
+
+	/**
+	 * Horizontal and vertical radius in blocks (4.0 = 4x4 area around shooter) for Inferno Harp Crossbow's ally buff.
+	 */
+	public double inferno_harp_crossbow_radius_blocks = 4.0;
+
+	/**
+	 * Divisor applied to the shooter's Arcane Spell Power for Inferno Harp Crossbow's ally attack speed bonus.
+	 */
+	public double inferno_harp_crossbow_arcane_attack_speed_divisor = 100.0;
+
+	/**
+	 * Duration in seconds of Poison IV applied on hit by Venominaga Harp Crossbow.
+	 */
+	public double venominaga_harp_crossbow_poison_duration_seconds = 5.0;
+
+	/**
+	 * Amplifier of Poison applied on hit by Venominaga Harp Crossbow (3 = Poison IV).
+	 */
+	public int venominaga_harp_crossbow_poison_amplifier = 3;
+
+	/**
+	 * Duration in seconds of ARMOR_SHRED applied on hit by Venominaga Harp Crossbow.
+	 */
+	public double venominaga_harp_crossbow_armor_shred_duration_seconds = 5.0;
+
+	/**
+	 * Duration in seconds of Venominaga Harp Crossbow's +15% healing effectiveness buff for nearby allies.
+	 */
+	public double venominaga_harp_crossbow_buff_duration_seconds = 10.0;
+
+	/**
+	 * Fraction of the shooter's Healing Spell Power restored as health to nearby allies (0.20 = 20%).
+	 */
+	public double venominaga_harp_crossbow_heal_power_ratio = 0.20;
+
+	/**
+	 * Cooldown in seconds for Venominaga Harp Crossbow's on-hit debuff, heal, and ally buff proc.
+	 */
+	public double venominaga_harp_crossbow_cooldown_seconds = 20.0;
+
+	/**
+	 * Horizontal and vertical radius in blocks (4.0 = 4x4 area around shooter) for Venominaga Harp Crossbow's ally buff/heal.
+	 */
+	public double venominaga_harp_crossbow_radius_blocks = 4.0;
+
+	/**
+	 * Burn duration in seconds applied to enemies hit by skill/spell damage while wielding Lyre of Burning Sun.
+	 */
+	public double lyre_of_burning_sun_burn_seconds = 2.0;
+
+	/**
+	 * Incinerate duration in seconds applied to enemies hit by skill/spell damage while wielding Lyre of Burning Sun.
+	 */
+	public double lyre_of_burning_sun_incinerate_seconds = 2.0;
+
+	/**
+	 * Chance on skill/spell damage for Lyre of Burning Sun to heal nearby allies (0.25 = 25%).
+	 */
+	public double lyre_of_burning_sun_heal_chance = 0.25;
+
+	/**
+	 * Healing Power ratio restored by Lyre of Burning Sun's heal proc (0.15 = 15%).
+	 */
+	public double lyre_of_burning_sun_heal_power_ratio = 0.15;
+
+	/**
+	 * Cooldown in seconds after Lyre of Burning Sun's heal proc triggers.
+	 */
+	public double lyre_of_burning_sun_heal_cooldown_seconds = 10.0;
+
+	/**
+	 * Horizontal and vertical radius in blocks (4.0 = 4x4 area) for Lyre of Burning Sun's heal and particles.
+	 */
+	public double lyre_of_burning_sun_radius_blocks = 4.0;
+
+	/**
+	 * Duration in seconds of Weakness I applied to enemies hit by skill/spell damage while wielding Lyre of Chaos.
+	 */
+	public double lyre_of_chaos_weakness_duration_seconds = 3.0;
+
+	/**
+	 * Chance on skill/spell damage for Lyre of Chaos to heal and grant Evasion Chance (0.25 = 25%).
+	 */
+	public double lyre_of_chaos_proc_chance = 0.25;
+
+	/**
+	 * Healing Power ratio restored by Lyre of Chaos's proc (0.10 = 10%).
+	 */
+	public double lyre_of_chaos_heal_power_ratio = 0.10;
+
+	/**
+	 * Duration in seconds of Lyre of Chaos's +15% Evasion Chance buff.
+	 */
+	public double lyre_of_chaos_evasion_duration_seconds = 5.0;
+
+	/**
+	 * Cooldown in seconds after Lyre of Chaos's heal/evasion proc triggers.
+	 */
+	public double lyre_of_chaos_proc_cooldown_seconds = 5.0;
+
+	/**
+	 * Horizontal and vertical radius in blocks (4.0 = 4x4 area) for Lyre of Chaos's heal, buff, and particles.
+	 */
+	public double lyre_of_chaos_radius_blocks = 4.0;
+
+	/**
+	 * Target HP threshold for Anubis's execute bonus damage (0.50 = <=50% HP).
+	 */
+	public double anubis_sword_execute_hp_threshold = 0.50;
+
+	/**
+	 * Bonus damage multiplier dealt by Anubis against targets at or below 50% HP (0.30 = +30%).
+	 */
+	public double anubis_sword_execute_bonus_ratio = 0.30;
+
+	/**
+	 * Cooldown in seconds for Anubis's <=50% HP bonus damage proc.
+	 */
+	public double anubis_sword_execute_cooldown_seconds = 10.0;
+
+	/**
+	 * Bonus damage ratio dealt by Anubis on normal hits against Silver Vulnerable targets (0.25 = +25%).
+	 */
+	public double anubis_sword_silver_vulnerable_bonus_ratio = 0.25;
+
+	/**
+	 * Cooldown in seconds for Anubis's Silver Vulnerable bonus damage proc.
+	 */
+	public double anubis_sword_silver_vulnerable_cooldown_seconds = 1.0;
+
+	/**
+	 * Maximum stacks for Osiris's stacking combat buff (each stack = +2% Attack Damage, +2% Lifesteal, +1% Armor Pen).
+	 */
+	public int osiris_sword_max_stacks = 12;
+
+	/**
+	 * Cooldown in seconds between Osiris stack gains on normal hits.
+	 */
+	public double osiris_sword_stack_cooldown_seconds = 1.0;
+
+	/**
+	 * Inactivity duration in seconds before Osiris's stacking buff expires.
+	 */
+	public double osiris_sword_inactivity_seconds = 3.0;
+
+	/**
+	 * Proc chance on skill/spell damage for Lute of Destruction's wind charge burst (0.25 = 25%).
+	 */
+	public double lute_of_destruction_proc_chance = 0.25;
+
+	/**
+	 * Arcane Power ratio for Lute of Destruction's wind burst Arcane damage (0.20 = 20%).
+	 */
+	public double lute_of_destruction_arcane_ratio = 0.20;
+
+	/**
+	 * Healing Power ratio for Lute of Destruction's wind burst Arcane damage (0.10 = 10%).
+	 */
+	public double lute_of_destruction_healing_ratio = 0.10;
+
+	/**
+	 * Stun duration in seconds applied by Lute of Destruction's wind burst.
+	 */
+	public double lute_of_destruction_stun_seconds = 0.5;
+
+	/**
+	 * Cooldown in seconds for Lute of Destruction's wind burst passive.
+	 */
+	public double lute_of_destruction_cooldown_seconds = 5.0;
+
+	/**
+	 * Proc chance on skill/spell damage for Lute of Heaven's magma meteor (0.25 = 25%).
+	 */
+	public double lute_of_heaven_proc_chance = 0.25;
+
+	/**
+	 * Arcane Power ratio for Lute of Heaven's meteor Arcane damage (0.50 = 50%).
+	 */
+	public double lute_of_heaven_arcane_ratio = 0.50;
+
+	/**
+	 * Healing Power ratio for Lute of Heaven's meteor Arcane damage (0.10 = 10%).
+	 */
+	public double lute_of_heaven_healing_ratio = 0.10;
+
+	/**
+	 * Duration in seconds of Lute of Heaven's -1 Armor / -1 Magic Resistance debuff.
+	 */
+	public double lute_of_heaven_shred_duration_seconds = 6.0;
+
+	/**
+	 * Cooldown in seconds for Lute of Heaven's meteor passive.
+	 */
+	public double lute_of_heaven_cooldown_seconds = 5.0;
+
+	public double blackfire_torch_proc_chance = 0.20;
+	public double blackfire_torch_burn_duration_seconds = 6.0;
+	public double blackfire_torch_power_dps_ratio = 0.10;
+	public double blackfire_torch_cooldown_seconds = 15.0;
+
+	public double seraphs_embrace_heal_proc_chance = 0.20;
+	public double seraphs_embrace_absorption_healing_ratio = 0.10;
+	public double seraphs_embrace_absorption_duration_seconds = 10.0;
+	public double seraphs_embrace_heal_cooldown_seconds = 30.0;
+	public double seraphs_embrace_lightning_proc_chance = 0.20;
+	public double seraphs_embrace_lightning_max_hp_per_power_percent = 0.25;
+	public double seraphs_embrace_lightning_cooldown_seconds = 30.0;
+
+	public double blizzard_rod_frost_proc_chance = 0.20;
+	public double blizzard_rod_frost_slow_duration_seconds = 5.0;
+	public double blizzard_rod_frost_bonus_ratio = 0.60;
+	public double blizzard_rod_frost_cooldown_seconds = 15.0;
+	public double blizzard_rod_air_proc_chance = 0.20;
+	public double blizzard_rod_air_crit_duration_seconds = 5.0;
+	public double blizzard_rod_air_fatigue_duration_seconds = 4.0;
+	public double blizzard_rod_air_cooldown_seconds = 15.0;
+
+	public double gaia_power_earth_proc_chance = 0.20;
+	public double gaia_power_earth_duration_seconds = 5.0;
+	public double gaia_power_earth_cooldown_seconds = 20.0;
+	public double gaia_power_water_proc_chance = 0.20;
+	public double gaia_power_water_duration_seconds = 5.0;
+	public double gaia_power_water_cooldown_seconds = 20.0;
 }
