@@ -1588,8 +1588,6 @@ public class ModEffects {
 	private static final Map<UUID, Long> ANUBIS_EXECUTE_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> ANUBIS_SILVER_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> OSIRIS_STACK_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
-	public static final Effects.Entry LUTE_OF_HEAVEN_SHRED_PLACEHOLDER_END = null;
-
 	public static final Effects.Entry BLACKFIRE_BURN = add(
 			new Effects.Entry(
 					MoreRpgItem.id("blackfire_burn"),

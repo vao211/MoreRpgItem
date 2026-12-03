@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-02T18:42:20.8069877	More RPG Items/Model Definitions
+// 1.21.1	2026-12-03T12:08:22.528556	More RPG Items/Model Definitions
 6fd3bbe4e950b5b4bf031ef4a7dec76a26cd6184 assets\morerpgitem\models\item\eclipse.json
 5105446a74971e0cc44dc7eeb3a258861a23c30b assets\morerpgitem\models\item\quicksilver_belt.json
 39efe1bba2371c39cd1e61d123a5674a2d330bb3 assets\morerpgitem\models\item\gallant_rapier.json
@@ -18,12 +18,12 @@ be279a4e1671fc76e194267cbc732c0c52a693f3 assets\morerpgitem\models\item\black_cl
 6992819809ef868772f6f0f3d1d8382df862526d assets\morerpgitem\models\item\anubis_sword.json
 71fe9a10142444d0def7b7439acf0f3f6197ffd4 assets\morerpgitem\models\item\rage_glove.json
 d391c7ce072c132d822c48f750f33cd5fae4a6ca assets\morerpgitem\models\item\certificate_of_force_master.json
-c9e1f68c2c75d92a2b337d008ea0d12fedfd826c assets\morerpgitem\models\item\moon_stone_of_witcher.json
 f384208a818b5321cc36084668a8f8c2459f3677 assets\morerpgitem\models\item\diadem_of_song.json
+c9e1f68c2c75d92a2b337d008ea0d12fedfd826c assets\morerpgitem\models\item\moon_stone_of_witcher.json
 3e843a98006cd51c868430808de9bd9707b13cd8 assets\morerpgitem\models\item\zephyr_cloak.json
 aac14cdf5c3086a422b61f43fd4280f541239951 assets\morerpgitem\models\item\heart_of_courage.json
-661aa56792ff5082ceb0230f53eccc62c4b40b87 assets\morerpgitem\models\item\earth_relic.json
 91c6f2f7adf54ad671aee0dd1f7a87975d35984d assets\morerpgitem\models\item\phantom_dancer.json
+661aa56792ff5082ceb0230f53eccc62c4b40b87 assets\morerpgitem\models\item\earth_relic.json
 6be91e96b188542a69c8af95dd4aaf3dcf66c8d4 assets\morerpgitem\models\item\verdant_bracer.json
 eaf9a1cf51605e64779003bb96a18d3f30ee00ce assets\morerpgitem\models\item\the_dinister.json
 27620e350ac65180df7f3c4309d3e8034126d582 assets\morerpgitem\models\item\diadem_of_guardian.json

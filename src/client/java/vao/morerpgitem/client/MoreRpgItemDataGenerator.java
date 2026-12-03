@@ -434,43 +434,43 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			Map.entry("item.morerpgitem.diadem_of_guardian.passive", new PassiveName("Bulwark Stride", "Bước Chân Hộ Vệ")),
 			Map.entry("item.morerpgitem.eternity_belt.passive", new PassiveName("Chrono Revival", "Tái Sinh Vĩnh Hằng")),
 			// Melee Weapons
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY, new PassiveName("Dragon's Rend", "Long Trảo Xé Máu")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY, new PassiveName("Armor Shatter", "Phá Giáp Liên Hoàn")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY, new PassiveName("Aegis Dispel", "Hộ Thuẫn Hóa Giải")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Armor Piercing", "Xuyên Phá Giáp Trụ")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY, new PassiveName("Sanctified Swiftness", "Tốc Hành Thánh Ân")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY, new PassiveName("Soul Bounty", "Ấn Tróc Nã")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY, new PassiveName("Permafrost Strike", "Băng Chùy Nặng Nề")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Boarding Party", "Phá Thành Chấn Động")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY, new PassiveName("Ever Rising Moon", "Nguyệt Thực Dâng Trào")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY, new PassiveName("Spectral Waltz", "Vũ Điệu Ma Ảnh")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY, new PassiveName("Lightshield Strike", "Thiên Kích Chí Mạng")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY, new PassiveName("Bane of the Undead", "Ám Ảnh Diệt Vong")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY, new PassiveName("Grim Execution", "Lưỡi Hái Hành Quyết")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Soul Siphon", "Hấp Thụ Tinh Hoa")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY, new PassiveName("Soulrend", "Thu Hoạch Màn Đêm")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY, new PassiveName("Cleave", "Chém Lan")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY, new PassiveName("Chivalrous Grace", "Phong Thái Hiệp Sĩ")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY, new PassiveName("Measured Thrust", "Kiếm Pháp Chuẩn Mực")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Thirsting Slash", "Huyết Trảm Cuồng Bạo")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Halting Shockwave", "Phản Kích Xung Kích")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Savagery", "Cuồng Nộ Dã Thú")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY, new PassiveName("Glacial Tempo", "Nhịp Điệu Băng Hà")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Carve", "Rìu Đen Phá Giáp")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY, new PassiveName("Ravenous Cleave", "Huyết Xà Chém Lan")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY, new PassiveName("Singularity Burst", "Bùng Nổ Hố Đen")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY, new PassiveName("Infernal Pact", "Khế Ước Tốc Độ")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY, new PassiveName("Jackal's Judgment", "Phán Quyết Thần Chết")),
-			Map.entry(vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY, new PassiveName("Ascension of Osiris", "Thăng Hoa Vĩnh Cửu")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.PASSIVE_TRANSLATION_KEY, new PassiveName("Dragon's Rend", "Long Trảo Xé Máu")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.LONGINUS_PASSIVE_TRANSLATION_KEY, new PassiveName("Armor Shatter", "Phá Giáp Liên Hoàn")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.DINISTER_PASSIVE_TRANSLATION_KEY, new PassiveName("Aegis Dispel", "Hộ Thuẫn Hóa Giải")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Armor Piercing", "Xuyên Phá Giáp Trụ")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY, new PassiveName("Sanctified Swiftness", "Tốc Hành Thánh Ân")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY, new PassiveName("Soul Bounty", "Ấn Tróc Nã")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY, new PassiveName("Permafrost Strike", "Băng Chùy Nặng Nề")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Boarding Party", "Phá Thành Chấn Động")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.ECLIPSE_PASSIVE_TRANSLATION_KEY, new PassiveName("Ever Rising Moon", "Nguyệt Thực Dâng Trào")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY, new PassiveName("Spectral Waltz", "Vũ Điệu Ma Ảnh")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY, new PassiveName("Lightshield Strike", "Thiên Kích Chí Mạng")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY, new PassiveName("Bane of the Undead", "Ám Ảnh Diệt Vong")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY, new PassiveName("Grim Execution", "Lưỡi Hái Hành Quyết")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Soul Siphon", "Hấp Thụ Tinh Hoa")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY, new PassiveName("Soulrend", "Thu Hoạch Màn Đêm")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.TIAMAT_PASSIVE_TRANSLATION_KEY, new PassiveName("Cleave", "Chém Lan")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY, new PassiveName("Chivalrous Grace", "Phong Thái Hiệp Sĩ")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY, new PassiveName("Measured Thrust", "Kiếm Pháp Chuẩn Mực")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Thirsting Slash", "Huyết Trảm Cuồng Bạo")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY, new PassiveName("Halting Shockwave", "Phản Kích Xung Kích")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Savagery", "Cuồng Nộ Dã Thú")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY, new PassiveName("Glacial Tempo", "Nhịp Điệu Băng Hà")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY, new PassiveName("Carve", "Rìu Đen Phá Giáp")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY, new PassiveName("Ravenous Cleave", "Huyết Xà Chém Lan")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY, new PassiveName("Singularity Burst", "Bùng Nổ Hố Đen")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY, new PassiveName("Infernal Pact", "Khế Ước Tốc Độ")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY, new PassiveName("Jackal's Judgment", "Phán Quyết Thần Chết")),
+			Map.entry(vao.morerpgitem.item.ModMeleeWeaponItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY, new PassiveName("Ascension of Osiris", "Thăng Hoa Vĩnh Cửu")),
 			// Lyres, Lutes & Staffs
-			Map.entry(vao.morerpgitem.item.ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY, new PassiveName("Solar Hymn", "Khúc Ca Thái Dương")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY, new PassiveName("Discordant Grace", "Giai Điệu Hỗn Mang")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY, new PassiveName("Tempest Chord", "Hợp Âm Bão Tố")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY, new PassiveName("Celestial Meteor", "Thiên Thạch Giáng Lâm")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY, new PassiveName("Blackfire Brand", "Dấu Ấn Hắc Hỏa")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY, new PassiveName("Seraphic Blessing", "Thánh Ân Sấm Sét")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY, new PassiveName("Winter's Gale", "Cuồng Phong Băng Giá")),
-			Map.entry(vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY, new PassiveName("Elemental Harmony", "Cộng Hưởng Tự Nhiên")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY, new PassiveName("Solar Hymn", "Khúc Ca Thái Dương")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.LYRE_OF_CHAOS_PASSIVE_KEY, new PassiveName("Discordant Grace", "Giai Điệu Hỗn Mang")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY, new PassiveName("Tempest Chord", "Hợp Âm Bão Tố")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.LUTE_OF_HEAVEN_PASSIVE_KEY, new PassiveName("Celestial Meteor", "Thiên Thạch Giáng Lâm")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.BLACKFIRE_TORCH_PASSIVE_KEY, new PassiveName("Blackfire Brand", "Dấu Ấn Hắc Hỏa")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.SERAPHS_EMBRACE_PASSIVE_KEY, new PassiveName("Seraphic Blessing", "Thánh Ân Sấm Sét")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.BLIZZARD_ROD_PASSIVE_KEY, new PassiveName("Winter's Gale", "Cuồng Phong Băng Giá")),
+			Map.entry(vao.morerpgitem.item.ModStaffItem.GAIA_POWER_PASSIVE_KEY, new PassiveName("Elemental Harmony", "Cộng Hưởng Tự Nhiên")),
 			// Ranged Weapons
 			Map.entry(vao.morerpgitem.item.ModRangedCrossbowItem.MORTAL_REMINDER_PASSIVE_KEY, new PassiveName("Mortal Wounds", "Lời Nhắc Tử Thần")),
 			Map.entry(vao.morerpgitem.item.ModRangedCrossbowItem.DOMINIKS_REGARDS_PASSIVE_KEY, new PassiveName("Giant Slayer", "Xuyên Thấu Kép")),
@@ -602,35 +602,35 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					"Passive: Fires a 3-bolt scatter volley. On hit, inflicts Poison IV and Armor Shred, grants +15% healing effectiveness for 10s, and heals allies within 4x4 for 20% Healing Power (20s cooldown when triggered)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
 					"Passive: (1) Skill or spell damage burns enemies and inflicts Incinerate (2s), and (2) has a 25% chance to heal you and allies within 4x4 for 15% Healing Power (10s cooldown after triggering effect 2)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LYRE_OF_CHAOS_PASSIVE_KEY,
 					"Passive: (1) Skill or spell damage inflicts Weakness I on enemies, and (2) has a 25% chance to heal you and allies within 4x4 for 10% Healing Power and grant +15% Evasion Chance (5s cooldown after triggering effect 2)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY,
 					"Passive: Skill or spell damage has a 25% chance to unleash an exploding wind charge that lightly knocks back and stuns the enemy for 0.5s, dealing (20% Arcane + 10% Healing) as Arcane damage (5s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LUTE_OF_HEAVEN_PASSIVE_KEY,
 					"Passive: Skill or spell damage has a 25% chance to call down a magma meteor onto hit targets, dealing (50% Arcane + 10% Healing) as Arcane damage and reducing Armor and Magic Resistance by 1 for 6s (5s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.BLACKFIRE_TORCH_PASSIVE_KEY,
 					"Passive: Arcane or Fire damage has a 20% chance to burn hit targets for 6s, dealing 10% Arcane Power (for Arcane) or 10% Fire Power (for Fire) per second (shared 15s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.SERAPHS_EMBRACE_PASSIVE_KEY,
 					"Passive: Healing allies has a 20% chance to grant them (10% Healing Power) Absorption hearts (30s cooldown). Dealing damage has a 20% chance to call down lightning dealing (25% Lightning Power)% of targets' max HP as Lightning damage (30s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.BLIZZARD_ROD_PASSIVE_KEY,
 					"Passive: Frost damage has a 20% chance to inflict Slowness III for 5s and deal 60% Frost Power bonus damage (15s CD). Air damage has a 20% chance to grant +15% Spell Crit Chance, knock targets up 5 blocks, and inflict Mining Fatigue III for 4s (15s CD)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.GAIA_POWER_PASSIVE_KEY,
 					"Passive: Earth damage has a 20% chance to inflict Poison III and Softened for 5s (20s CD). Water damage has a 20% chance to grant +20% Spell Haste for 5s, knock targets back 3 blocks, and inflict Weakness III for 5s (20s CD)."
 			);
 			builder.add(
@@ -646,115 +646,115 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					"Passive: On shield block, 30% chance to grant +3 Armor Toughness and 25% Damage Reduction to you and allies within 4x4 for 5s (10s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
 					"Passive: Deals +30% bonus damage to targets at or below 50% HP (10s cooldown). Normal attacks deal bonus damage against Silver Vulnerable targets (1s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,
 					"Passive: Normal attacks grant +2% Attack Damage, +2% Lifesteal, and +1% Armor Penetration, stacking up to 12 times (1s cooldown between stacks). Expires after 3s without attacking."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.PASSIVE_TRANSLATION_KEY,
 					"Passive: Attacks deal 1% of the target's current Health as bonus damage (1s cooldown)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.LONGINUS_PASSIVE_TRANSLATION_KEY,
 					"Passive: Shatter: Each attack reduces target armor by 6% in 5s, up to 5 stacks. (Cooldown: 0.3s)"
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DINISTER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Dispel: Attacks have a 20% chance to grant 20% damage reduction for 5s. (Cooldown: 20s)"
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Armor Break: Attacks ignore 8.5 of the target's Armor."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY,
 					"Passive: Gift of the Swift: Critical hits grant +20% Movement Speed for 2s."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY,
 					"Passive: Incinerate Curse: Skill or spell damage inflicts Incinerate for 5s. Critical normal attacks against Incinerated targets deal +20% Critical Damage (Cooldown: 8s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Attacks slow the target by 20% and grant +10% Movement Speed for 2s. Normal attacks deal +20% Attack Damage as bonus damage (Cooldown: 6.5s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Grants +2 Armor and +2 Armor Toughness to allies within 5x5 blocks. Every 5th attack launches enemies in a 3x3 area around the target 4 blocks upward and deals bonus damage equal to 20% of your Max Health."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.ECLIPSE_PASSIVE_TRANSLATION_KEY,
 					"Passive: Rising Moon: Every 3rd normal attack deals +20% Attack Damage and grants golden Absorption hearts equal to 10% of your Attack Damage for 5s (Cooldown: 20s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Grants Critical Chance and Evasion Chance equal to 4% per Attack Speed, and allows passing through entities."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY,
 					"Passive: Every 4s, your next attack is a guaranteed Critical Strike and restores 20% of your missing Health."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY,
 					"Passive: Umbra: When it is dark or under shelter, gains +10% Attack Damage and deals +10% bonus damage to Undead mobs."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY,
 					"Passive: Using the Swipe skill executes hit enemies at or below 10% Max Health (max 200 execute damage)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Killing a mob immediately reduces current active spell and skill cooldowns by 10%."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Attacks inflict Incinerate for 4s. Attacking an Incinerated enemy stuns them for 1s and grants +1 Attack Range for 4s (Cooldown: 8s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.TIAMAT_PASSIVE_TRANSLATION_KEY,
 					"Passive: Normal attacks deal 30% of your Attack Damage to enemies within 1 block around the target (Cooldown: 2s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Normal attacks have a 10% chance to restore 10% of your Max Health (3s cooldown after activation)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Every 4th normal attack deals bonus damage equal to 3% of the target's Max Health (Cooldown: 15s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Normal attacks deal damage equal to 30% of your Armor to enemies within 1 block around the target (Cooldown: 2s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Blocking an attack with a shield grants +50% Movement Speed for 3s and deals 10% of your Attack Damage within 2 blocks around you (Cooldown: 10s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Every 3rd consecutive normal attack grants +1% Rage Power (stacks up to 5 times). Resets stacks and counter after 3s without attacking."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY,
 					"Passive: Attacks slow enemies by 15% for 3s and grant +0.05 Attack Speed per hit (stacks up to 5 times; expires after 3s without attacking)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY,
 					"Passive: Shatter: Each attack reduces target Armor by 6% for 5s, up to 5 stacks (Cooldown: 0.3s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY,
 					"Passive: Normal attacks deal 30% of your Attack Damage to enemies within 1 block around the target (Cooldown: 2s)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY,
 					"Passive: Every 2nd consecutive normal attack deals 20% of your combined Arcane Power and Soul Power as bonus Arcane damage."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY,
 					"Passive: Normal attacks grant +5% Attack Speed and +5% Movement Speed (stacks up to 5 times; resets after 3s without a normal attack)."
 			);
 
@@ -843,39 +843,39 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					"Nội tại: Bắn tán xạ 3 tia. Bắn trúng địch gây Độc IV và Phá Giáp, buff thêm 15% hiệu quả hồi máu trong 10 giây kèm hồi 20% Sức Mạnh Hồi Phục máu cho đồng minh quanh 4x4 (20 giây hồi nếu kích hoạt được đòn bắn cường hóa)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
 					"Nội tại: (1) Gây sát thương kỹ năng (từ skill hoặc spell) sẽ đốt địch và Truy Hồn (2 giây) và (2) có 25% khả năng hồi 15% Sức Mạnh Hồi Phục máu cho bản thân và đồng minh trong 4x4 (Hồi chiêu: 10 giây sau khi kích hoạt hiệu ứng thứ 2)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LYRE_OF_CHAOS_PASSIVE_KEY,
 					"Nội tại: (1) Gây sát thương kỹ năng (từ skill hoặc spell) sẽ gây Yếu I cho địch và (2) có 25% hồi 10% Sức Mạnh Hồi Phục máu kèm tăng 15% Tỉ Lệ Né Tránh cho bản thân và đồng minh quanh 4x4 (Hồi chiêu: 5 giây sau khi kích hoạt hiệu ứng thứ 2)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY,
 					"Nội tại: Gây sát thương kỹ năng có 25% phóng ra windcharge phát nổ, đẩy lùi địch nhẹ và choáng 0.5 giây, gây (20% Bí Thuật + 10% Hồi Phục) thành sát thương Bí Thuật (Hồi chiêu: 5 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.LUTE_OF_HEAVEN_PASSIVE_KEY,
 					"Nội tại: Gây sát thương kỹ năng có 25% gọi thiên thạch (Magma Block) rơi vào các mục tiêu trúng đòn, gây (50% Bí Thuật + 10% Hồi Phục) thành sát thương Bí Thuật và giảm 1 Giáp / 1 Kháng Phép trong 6 giây (Hồi chiêu: 5 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Gây thêm 30% sát thương lên mục tiêu <=50% máu (Hồi chiêu: 10 giây). Đòn đánh thường gây thêm sát thương lên mục tiêu bị dính Silver Vulnerable (Hồi chiêu: 1 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.BLACKFIRE_TORCH_PASSIVE_KEY,
 					"Nội tại: Gây sát thương Arcane hoặc Fire có 20% đốt máu mục tiêu dính chiêu trong 6 giây, mỗi giây gây 10% Arcane Power (Arcane) hoặc 10% Fire Power (Fire) (Hồi chiêu chung: 15 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.SERAPHS_EMBRACE_PASSIVE_KEY,
 					"Nội tại: Hồi máu đồng đội có 20% cấp thêm (10% Healing Power) tim vàng (CD: 30 giây). Gây sát thương lên địch có 20% triệu hồi sét gây (25% Lightning Power)% máu tối đa của mục tiêu thành sát thương (CD: 30 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.BLIZZARD_ROD_PASSIVE_KEY,
 					"Nội tại: Sát thương Frost có 20% Làm chậm 3 trong 5 giây và gây thêm 60% Frost Power sát thương (CD: 15 giây). Sát thương Air có 20% nhận +15% tỉ lệ chí mạng phép, hất tung mục tiêu 5 block và gây Fatigue 3 trong 4 giây (CD: 15 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.ModLyreItem.GAIA_POWER_PASSIVE_KEY,
+					vao.morerpgitem.item.ModStaffItem.GAIA_POWER_PASSIVE_KEY,
 					"Nội tại: Sát thương Earth có 20% gây Độc 3 và Làm Mềm mục tiêu trong 5 giây (CD: 20 giây). Sát thương Water có 20% nhận +20% Spell Haste trong 5 giây, đẩy lùi mục tiêu 3 block và gây Yếu đuối 3 trong 5 giây (CD: 20 giây)."
 			);
 			builder.add(
@@ -891,111 +891,111 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					"Nội tại: Khi chặn đòn đánh có 30% cấp +3 Độ Cứng Giáp và 25% Miễn Thương cho bản thân cùng đồng minh quanh 4x4 trong 5 giây (Hồi chiêu: 10 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh thường tăng 2% sát thương đòn đánh, 2% hút máu và 1% xuyên giáp, cộng dồn tối đa 12 lần (Hồi chiêu: 1 giây giữa các lần cộng dồn). Không đánh trong 3 giây sẽ mất hết buff."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh gây thêm 1% máu hiện tại của mục tiêu thành sát thương thêm (1 giây hồi)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.LONGINUS_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Phá Vỡ: Mỗi đòn đánh giảm 6% Giáp của mục tiêu trong 5 giây, tối đa 5 cộng dồn. (Hồi chiêu: 0.3 giây)"
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DINISTER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Hóa Giải: Các đòn đánh có 20% cơ hội cho chủ nhân 20% miễn thương trong 5 giây. (Hồi chiêu: 20 giây)"
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Xuyên Giáp: Đòn đánh bỏ qua 8.5 Giáp của đối phương."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Tốc Hành Thánh Ân: Sau khi chí mạng tăng 20% tốc chạy trong 2 giây."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Ấn Tróc Nã: Gây sát thương bằng kỹ năng hoặc phép sẽ gắn Tróc Nã lên địch trong 5 giây. Đòn đánh thường chí mạng lên địch dính Tróc Nã được cộng thêm 20% sát thương chí mạng (Hồi chiêu: 8 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh làm chậm đối phương 20% và tăng 10% tốc chạy trong 2 giây. Đòn đánh thường gây thêm 20% Sát thương vật lý (Hồi chiêu: 6.5 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Tăng 2 Giáp và 2 Độ Cứng Giáp cho đồng minh quanh vùng 5x5 block. Mỗi đòn đánh thứ 5 hất tung vùng 3x3 quanh mục tiêu lên cao 4 block và gây sát thương thêm bằng 20% Máu tối đa của bản thân."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.ECLIPSE_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Rising Moon: Cứ mỗi 3 đòn đánh thường sẽ gây thêm 20% Sát thương vật lý và nhận tim vàng bằng 10% Sát thương vật lý bản thân trong 5 giây (Hồi chiêu: 20 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Nhận tỷ lệ chí mạng và tỷ lệ né đòn bằng 4% mỗi điểm Tốc độ đánh, đồng thời có thể đi xuyên thực thể."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh đầu tiên sau 4 giây chắc chắn chí mạng và hồi 20% lượng máu đã mất."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Umbra: Khi trời tối hoặc đứng dưới mái che sẽ tăng 10% Sát thương vật lý và gây thêm 10% sát thương lên quái Undead."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Dùng kỹ năng Swipe sẽ kết liễu kẻ địch trúng chiêu còn từ 10% Máu tối đa trở xuống (sát thương kết liễu tối đa là 200)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Sau khi tiêu diệt 1 quái vật sẽ giảm ngay 10% thời gian hồi còn lại của các kỹ năng và phép đang hồi."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh trúng địch sẽ gắn hiệu ứng Tróc Nã trong 4 giây. Tấn công kẻ địch đang dính Tróc Nã sẽ làm choáng 1 giây và tăng 1 tầm đánh trong 4 giây (Hồi chiêu: 8 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.TIAMAT_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh thường gây thêm 30% Sát thương vật lý ra xung quanh 1 block quanh mục tiêu (Hồi chiêu: 2 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Mỗi đòn đánh thường có 10% tỷ lệ hồi 10% Máu tối đa (Hồi chiêu: 3 giây sau khi kích hoạt)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Mỗi đòn đánh thường thứ 4 gây thêm 3% Máu tối đa của mục tiêu thành sát thương (Hồi chiêu: 15 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh thường gây thêm sát thương bằng 30% Giáp ra xung quanh 1 block quanh mục tiêu (Hồi chiêu: 2 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Sau khi dựng khiên đỡ được 1 đòn đánh sẽ tăng 50% tốc chạy trong 3 giây và gây 10% Sát thương vật lý ra xung quanh bản thân 2 block (Hồi chiêu: 10 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Mỗi 3 đòn đánh thường liên tiếp tăng 1% Rage Power (cộng dồn tối đa 5 lần). Không tấn công trong 3 giây sẽ mất hiệu ứng và đặt lại bộ đếm."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh làm chậm kẻ địch 15% trong 3 giây và tăng 0.05 tốc độ đánh mỗi đòn (cộng dồn tối đa 5 lần; mất hiệu ứng nếu không tấn công trong 3 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Phá Vỡ: Mỗi đòn đánh giảm 6% Giáp của mục tiêu trong 5 giây, tối đa 5 cộng dồn (Hồi chiêu: 0.3 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh thường gây thêm 30% Sát thương vật lý ra xung quanh 1 block quanh mục tiêu (Hồi chiêu: 2 giây)."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Đòn đánh thường thứ 2 liên tiếp gây thêm sát thương Bí Thuật (Arcane) bằng 20% tổng Arcane Power và Soul Power."
 			);
 			builder.add(
-					vao.morerpgitem.item.FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY,
+					vao.morerpgitem.item.ModMeleeWeaponItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY,
 					"Nội tại: Mỗi đòn đánh thường tăng 5% Tốc độ đánh và 5% Tốc chạy (cộng dồn tối đa 5 lần; đặt lại về 0 sau 3 giây không đánh thường)."
 			);
 

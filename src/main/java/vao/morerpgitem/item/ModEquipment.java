@@ -50,7 +50,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"fafnir_red_sword",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					FafnirRedSwordItem::new,
+					ModMeleeWeaponItem::new,
 					new WeaponConfig(8.0F, -2.4F).add(
 							new AttributeModifier(
 									EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE.getIdAsString(),
@@ -70,10 +70,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"longinus_glaive",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.LONGINUS_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.LONGINUS_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(11.0F, -2.6F).add(
 							new AttributeModifier(
@@ -94,10 +94,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"the_dinister",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.DINISTER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.DINISTER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(13.0F, -3.0F)
 							.add(new AttributeModifier(
@@ -122,10 +122,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"rank_breaker",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.RANK_BREAKER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(9.0F, -2.8F).add(
 							new AttributeModifier(
@@ -146,10 +146,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"clave_santi",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.CLAVE_SANTI_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.2F)
 							.add(new AttributeModifier(
@@ -179,10 +179,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"curse_of_death",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.CURSE_OF_DEATH_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(6.5F, -2.0F)
 							.add(new AttributeModifier(
@@ -207,10 +207,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"frost_hammer",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.FROST_HAMMER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(17.0F, -3.2F).add(
 							new AttributeModifier(
@@ -231,10 +231,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"hullbreaker",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.HULLBREAKER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(15.0F, -3.2F)
 							.add(new AttributeModifier(
@@ -259,10 +259,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"eclipse",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.ECLIPSE_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.ECLIPSE_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(12.0F, -3.0F)
 							.add(new AttributeModifier(
@@ -287,10 +287,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"phantom_dancer",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.PHANTOM_DANCER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(6.0F, -1.8F)
 							.add(new AttributeModifier(
@@ -320,10 +320,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"sundered_sky",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.SUNDERED_SKY_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(9.0F, -2.8F).add(
 							new AttributeModifier(
@@ -344,10 +344,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"umbral_glaive",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.UMBRAL_GLAIVE_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(11.0F, -2.6F).add(
 							new AttributeModifier(
@@ -368,10 +368,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"death_sickle",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.DEATH_SICKLE_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.0F).add(
 							new AttributeModifier(
@@ -392,10 +392,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"essence_reaver",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.ESSENCE_REAVER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.0F).add(
 							new AttributeModifier(
@@ -416,10 +416,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"night_harvester",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.NIGHT_HARVESTER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(13.0F, -3.0F).add(
 							new AttributeModifier(
@@ -440,10 +440,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"tiamat",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.TIAMAT_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.TIAMAT_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(13.0F, -3.0F).add(
 							new AttributeModifier(
@@ -464,10 +464,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"gallant_rapier",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.GALLANT_RAPIER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.0F).add(
 							new AttributeModifier(
@@ -488,10 +488,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"disciplined_rapier",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.DISCIPLINED_RAPIER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.0F).add(
 							new AttributeModifier(
@@ -512,10 +512,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"gore_drinker",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.GORE_DRINKER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(11.0F, -2.7F)
 							.add(new AttributeModifier(
@@ -540,10 +540,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"stripe_breaker",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.STRIPE_BREAKER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(12.0F, -2.8F)
 							.add(new AttributeModifier(
@@ -568,10 +568,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"gnoll_cleaver",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.GNOLL_CLEAVER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(15.0F, -3.1F)
 							.add(new AttributeModifier(
@@ -596,10 +596,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"hyoga_edge",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.HYOGA_EDGE_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(15.0F, -3.1F)
 							.add(new AttributeModifier(
@@ -624,10 +624,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"black_cleaver",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.BLACK_CLEAVER_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(13.0F, -2.8F)
 							.add(new AttributeModifier(
@@ -652,10 +652,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"ravenous_hydra",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.RAVENOUS_HYDRA_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(13.0F, -2.8F)
 							.add(new AttributeModifier(
@@ -680,10 +680,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"black_hole_gauntlet",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.BLACK_HOLE_GAUNTLET_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.2F)
 							.add(new AttributeModifier(
@@ -708,10 +708,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"devil_handshake",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.DEVIL_HANDSHAKE_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(7.0F, -2.2F)
 							.add(new AttributeModifier(
@@ -736,7 +736,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"lyre_of_burning_sun",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.GOLD_BLOCK)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY),
 					new WeaponConfig(4.0F, -2.2F)
 							.add(new AttributeModifier(
 									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
@@ -761,7 +761,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"lyre_of_chaos",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.AMETHYST_SHARD)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LYRE_OF_CHAOS_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.LYRE_OF_CHAOS_PASSIVE_KEY),
 					new WeaponConfig(4.0F, -2.2F)
 							.add(new AttributeModifier(
 									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
@@ -786,10 +786,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"anubis_sword",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.ANUBIS_SWORD_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(9.0F, -2.4F)
 							.add(new AttributeModifier(
@@ -819,10 +819,10 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"osiris_sword",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.NETHERITE_INGOT)),
-					(material, settings) -> new FafnirRedSwordItem(
+					(material, settings) -> new ModMeleeWeaponItem(
 							material,
 							settings,
-							FafnirRedSwordItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY
+							ModMeleeWeaponItem.OSIRIS_SWORD_PASSIVE_TRANSLATION_KEY
 					),
 					new WeaponConfig(9.0F, -2.4F)
 							.add(new AttributeModifier(
@@ -852,7 +852,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"lute_of_destruction",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.BLAZE_ROD)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.LUTE_OF_DESTRUCTION_PASSIVE_KEY),
 					new WeaponConfig(11.0F, -3.0F)
 							.add(new AttributeModifier(
 									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
@@ -877,7 +877,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"lute_of_heaven",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.GOLD_INGOT)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.LUTE_OF_HEAVEN_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.LUTE_OF_HEAVEN_PASSIVE_KEY),
 					new WeaponConfig(11.0F, -3.0F)
 							.add(new AttributeModifier(
 									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
@@ -902,7 +902,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"blackfire_torch",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.BLAZE_ROD)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.BLACKFIRE_TORCH_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.BLACKFIRE_TORCH_PASSIVE_KEY),
 					new WeaponConfig(5.0F, -3.0F)
 							.add(new AttributeModifier(
 									SpellSchools.ARCANE.attributeEntry.getIdAsString(),
@@ -932,7 +932,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"seraphs_embrace",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.GOLD_INGOT)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.SERAPHS_EMBRACE_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.SERAPHS_EMBRACE_PASSIVE_KEY),
 					new WeaponConfig(5.0F, -3.0F)
 							.add(new AttributeModifier(
 									SpellSchools.HEALING.attributeEntry.getIdAsString(),
@@ -956,7 +956,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"blizzard_rod",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.BLUE_ICE)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.BLIZZARD_ROD_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.BLIZZARD_ROD_PASSIVE_KEY),
 					new WeaponConfig(5.0F, -3.0F)
 							.add(new AttributeModifier(
 									SpellSchools.FROST.attributeEntry.getIdAsString(),
@@ -981,7 +981,7 @@ public class ModEquipment {
 					MoreRpgItem.MOD_ID,
 					"gaia_power",
 					Weapon.CustomMaterial.matching(ToolMaterials.NETHERITE, () -> Ingredient.ofItems(Items.EMERALD)),
-					(material, settings) -> new ModLyreItem(material, settings, ModLyreItem.GAIA_POWER_PASSIVE_KEY),
+					(material, settings) -> new ModStaffItem(material, settings, ModStaffItem.GAIA_POWER_PASSIVE_KEY),
 					new WeaponConfig(5.0F, -3.0F)
 							.add(new AttributeModifier(
 									MoreSpellSchools.EARTH.attributeEntry.getIdAsString(),

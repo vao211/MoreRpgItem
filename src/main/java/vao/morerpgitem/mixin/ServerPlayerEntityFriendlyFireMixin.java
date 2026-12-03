@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vao.morerpgitem.gamerule.ModGameRules;
-import vao.morerpgitem.item.FafnirRedSwordItem;
+import vao.morerpgitem.item.ModMeleeWeaponItem;
 
 /**
  * Applies the {@code friendlyFire} gamerule on server-side PvP damage checks and keeps custom RPG weapon
@@ -37,7 +37,7 @@ public abstract class ServerPlayerEntityFriendlyFireMixin {
 	@Inject(method = "updateCreativeInteractionRangeModifiers", at = @At("TAIL"))
 	private void morerpgitem$keepExactWeaponAttackRangeInCreative(CallbackInfo ci) {
 		ServerPlayerEntity self = (ServerPlayerEntity) (Object) this;
-		if (self.getMainHandStack().getItem() instanceof FafnirRedSwordItem) {
+		if (self.getMainHandStack().getItem() instanceof ModMeleeWeaponItem) {
 			var rangeInstance = self.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
 			if (rangeInstance != null && rangeInstance.hasModifier(MORERPGITEM_CREATIVE_ENTITY_RANGE_ID)) {
 				rangeInstance.removeModifier(MORERPGITEM_CREATIVE_ENTITY_RANGE_ID);

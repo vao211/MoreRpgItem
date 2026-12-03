@@ -4,19 +4,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ToolMaterial;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 import net.spell_engine.api.item.weapon.SpellSwordItem;
 import vao.morerpgitem.effect.ModEffects;
 
-import java.util.List;
-
 /**
- * Custom melee spell weapon item supporting a localized passive tooltip line and held aura ticks.
+ * Custom melee spell weapon item supporting collapsible passive tooltips and held-weapon aura/modifier ticks.
  */
-public class FafnirRedSwordItem extends SpellSwordItem implements PassiveTooltipHelper.Provider {
+public class ModMeleeWeaponItem extends SpellSwordItem implements PassiveTooltipHelper.Provider {
 	public static final String PASSIVE_TRANSLATION_KEY = "item.morerpgitem.fafnir_red_sword.passive";
 	public static final String LONGINUS_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.longinus_glaive.passive";
 	public static final String DINISTER_PASSIVE_TRANSLATION_KEY = "item.morerpgitem.the_dinister.passive";
@@ -48,11 +43,11 @@ public class FafnirRedSwordItem extends SpellSwordItem implements PassiveTooltip
 
 	private final String passiveTranslationKey;
 
-	public FafnirRedSwordItem(ToolMaterial material, Settings settings) {
+	public ModMeleeWeaponItem(ToolMaterial material, Settings settings) {
 		this(material, settings, PASSIVE_TRANSLATION_KEY);
 	}
 
-	public FafnirRedSwordItem(ToolMaterial material, Settings settings, String passiveTranslationKey) {
+	public ModMeleeWeaponItem(ToolMaterial material, Settings settings, String passiveTranslationKey) {
 		super(material, settings);
 		this.passiveTranslationKey = passiveTranslationKey;
 	}

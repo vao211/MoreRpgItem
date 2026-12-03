@@ -1,18 +1,12 @@
 package vao.morerpgitem.item;
 
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.ToolMaterial;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.spell_engine.api.item.weapon.StaffItem;
 
-import java.util.List;
-
 /**
- * Custom Bard-style Lyre weapon extending {@link StaffItem} with localized passive descriptions.
+ * Custom Bard/Wizard staff, lyre, and lute weapon extending {@link StaffItem} with collapsible passive tooltips.
  */
-public class ModLyreItem extends StaffItem implements PassiveTooltipHelper.Provider {
+public class ModStaffItem extends StaffItem implements PassiveTooltipHelper.Provider {
 	public static final String LYRE_OF_BURNING_SUN_PASSIVE_KEY = "item.morerpgitem.lyre_of_burning_sun.passive";
 	public static final String LYRE_OF_CHAOS_PASSIVE_KEY = "item.morerpgitem.lyre_of_chaos.passive";
 	public static final String LUTE_OF_DESTRUCTION_PASSIVE_KEY = "item.morerpgitem.lute_of_destruction.passive";
@@ -24,7 +18,7 @@ public class ModLyreItem extends StaffItem implements PassiveTooltipHelper.Provi
 
 	private final String passiveTranslationKey;
 
-	public ModLyreItem(ToolMaterial material, Settings settings, String passiveTranslationKey) {
+	public ModStaffItem(ToolMaterial material, Settings settings, String passiveTranslationKey) {
 		super(material, settings);
 		this.passiveTranslationKey = passiveTranslationKey;
 	}
