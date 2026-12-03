@@ -1,6 +1,6 @@
 # More RPG Items (`morerpgitem`)
 
-A **Minecraft 1.21.1 (Fabric)** expansion mod built for the **RPG Series** ecosystem, adding endgame Tier 4–5 Relics, Jewelry, Melee Weapons, Staves, Bard Instruments, Bows/Crossbows, and 3D Shields with custom passives, status effects, and full English & Vietnamese localization.
+A **Minecraft 1.21.1 (Fabric)** expansion mod built for the **RPG Series** ecosystem, adding endgame Tier 4–5 Relics, Jewelry, Melee Weapons, Staves, Bard Instruments, Bows/Crossbows, and Shields with custom passives, status effects, and full English & Vietnamese localization.
 
 ## Features
 
@@ -12,7 +12,7 @@ A **Minecraft 1.21.1 (Fabric)** expansion mod built for the **RPG Series** ecosy
   - *Inferno Harp Crossbow* & *Venominaga Harp Crossbow* (3-bolt scatter volleys)
 - **Elemental & Hybrid Staves**: *BlackFire Torch*, *Seraph's Embrace*, *Blizzard Rod*, and *Gaia's Power*.
 - **Ranged Weapons**: *Mortal Reminder*, *Dominik's Regards*, *Ecliping Bow*, and *Terminus*.
-- **3D Shields**: *Radiant*, *WildFire Genesis*, and *Celestial Guard* with Arsenal-style 3D models and on-block team/counter passives.
+- **Shields**: *Radiant*, *WildFire Genesis*, and *Celestial Guard* with Arsenal-style 3D models and on-block team/counter passives.
 - **RPG Series Collapsible Tooltips**: Passive names & descriptions integrate with Spell Engine's `Tooltip Details` / `Bypass Spell Hotbar` keybind.
 - **Friendly Fire Gamerule**: Server-synced `friendlyFire` gamerule integrated with Spell Engine `EntityRelations` and FTB Teams.
 - **Bilingual Support**: Complete `en_us` and `vi_vn` translations for items, passives, spells, status effects, and custom attributes (`Armor Penetration`, `Armor Penetration %`).
