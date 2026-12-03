@@ -8,8 +8,7 @@
 		"Vao"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"sources": "https://github.com/vao211/MoreRpgItem"
 	},
 	"license": "All-Rights-Reserved",
 	"icon": "assets/morerpgitem/icon.png",
