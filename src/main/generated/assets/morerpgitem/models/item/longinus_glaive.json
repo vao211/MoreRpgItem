@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "morerpgitem:item/base/glaive_32",
   "textures": {
     "layer0": "morerpgitem:item/longinus_glaive"
   }

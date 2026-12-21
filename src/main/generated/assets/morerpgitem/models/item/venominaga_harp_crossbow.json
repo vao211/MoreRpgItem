@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/crossbow",
+  "parent": "morerpgitem:item/base/crossbow_32",
   "overrides": [
     {
       "model": "morerpgitem:item/venominaga_harp_crossbow_pulling_0",

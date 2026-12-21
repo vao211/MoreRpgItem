@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/crossbow",
+  "parent": "morerpgitem:item/base/crossbow_32",
   "display": {
     "firstperson_lefthand": {
       "rotation": [
@@ -8,8 +8,8 @@
         35.0
       ],
       "scale": [
-        0.68,
-        0.68,
+        1.36,
+        1.36,
         0.68
       ],
       "translation": [
@@ -25,14 +25,31 @@
         -55.0
       ],
       "scale": [
-        0.68,
-        0.68,
+        1.36,
+        1.36,
         0.68
       ],
       "translation": [
         1.13,
         3.2,
         1.13
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.35,
+        1.35,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "thirdperson_lefthand": {
@@ -42,9 +59,9 @@
         30.0
       ],
       "scale": [
-        1.2,
-        1.2,
-        1.2
+        1.85,
+        1.85,
+        0.9
       ],
       "translation": [
         2.0,
@@ -59,9 +76,9 @@
         -60.0
       ],
       "scale": [
-        1.2,
-        1.2,
-        1.2
+        1.85,
+        1.85,
+        0.9
       ],
       "translation": [
         2.0,

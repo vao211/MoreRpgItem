@@ -107,7 +107,9 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 				boolean isCrossbow = ranged.category == Equipment.WeaponType.RAPID_CROSSBOW
 						|| ranged.category == Equipment.WeaponType.HEAVY_CROSSBOW;
 				boolean isHeavyCrossbow = ranged.category == Equipment.WeaponType.HEAVY_CROSSBOW;
-				String parent = isCrossbow ? "minecraft:item/crossbow" : "minecraft:item/bow";
+				String parent = isCrossbow
+						? "morerpgitem:item/base/crossbow_32"
+						: "morerpgitem:item/base/bow_32";
 
 				var overrides = new java.util.ArrayList<Map<String, Object>>();
 				var suffixes = new java.util.ArrayList<String>();
@@ -128,9 +130,7 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 				Map<String, Object> baseModel = new LinkedHashMap<>();
 				baseModel.put("parent", parent);
 				baseModel.put("textures", Map.of("layer0", MoreRpgItem.MOD_ID + ":item/" + name));
-				if (!isCrossbow) {
-					baseModel.put("display", bowDisplay());
-				} else if (isHeavyCrossbow) {
+				if (isHeavyCrossbow) {
 					baseModel.put("display", heavyCrossbowDisplay());
 				}
 				baseModel.put("overrides", overrides);
@@ -168,10 +168,11 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 
 		private static Map<String, Object> heavyCrossbowDisplay() {
 			Map<String, Object> display = new LinkedHashMap<>();
-			display.put("thirdperson_righthand", transform(new double[]{-90, 0, -60}, new double[]{2, 0.1, -3}, new double[]{1.2, 1.2, 1.2}));
-			display.put("thirdperson_lefthand", transform(new double[]{-90, 0, 30}, new double[]{2, 0.1, -3}, new double[]{1.2, 1.2, 1.2}));
-			display.put("firstperson_righthand", transform(new double[]{-90, 0, -55}, new double[]{1.13, 3.2, 1.13}, new double[]{0.68, 0.68, 0.68}));
-			display.put("firstperson_lefthand", transform(new double[]{-90, 0, 35}, new double[]{1.13, 3.2, 1.13}, new double[]{0.68, 0.68, 0.68}));
+			display.put("gui", transform(new double[]{0, 0, 0}, new double[]{0, 0, 0}, new double[]{1.35, 1.35, 1}));
+			display.put("thirdperson_righthand", transform(new double[]{-90, 0, -60}, new double[]{2, 0.1, -3}, new double[]{1.85, 1.85, 0.9}));
+			display.put("thirdperson_lefthand", transform(new double[]{-90, 0, 30}, new double[]{2, 0.1, -3}, new double[]{1.85, 1.85, 0.9}));
+			display.put("firstperson_righthand", transform(new double[]{-90, 0, -55}, new double[]{1.13, 3.2, 1.13}, new double[]{1.36, 1.36, 0.68}));
+			display.put("firstperson_lefthand", transform(new double[]{-90, 0, 35}, new double[]{1.13, 3.2, 1.13}, new double[]{1.36, 1.36, 0.68}));
 			return display;
 		}
 
@@ -322,7 +323,20 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 								itemModelGenerator.writer
 						);
 					} else if (!hasCustom3DModel(itemPath)) {
-						itemModelGenerator.register(weapon.item(), Models.HANDHELD);
+						String baseModelParent = resolve2DWeaponBaseModel(itemPath);
+						if (baseModelParent != null) {
+							new net.minecraft.data.client.Model(
+									java.util.Optional.of(MoreRpgItem.id(baseModelParent)),
+									java.util.Optional.empty(),
+									net.minecraft.data.client.TextureKey.LAYER0
+							).upload(
+									ModelIds.getItemModelId(weapon.item()),
+									TextureMap.layer0(MoreRpgItem.id("item/" + itemPath)),
+									itemModelGenerator.writer
+							);
+						} else {
+							itemModelGenerator.register(weapon.item(), Models.HANDHELD);
+						}
 					}
 				}
 			}
@@ -331,6 +345,22 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 					itemModelGenerator.register((net.minecraft.item.Item) piece, Models.GENERATED);
 				}
 			}
+		}
+
+		private static String resolve2DWeaponBaseModel(String itemPath) {
+			return switch (itemPath) {
+				case "anubis_sword", "osiris_sword" -> "item/base/witcher_sword_model";
+				case "the_dinister", "clave_santi", "eclipse" -> "item/base/claymore_32";
+				case "fafnir_red_sword" -> "item/base/claymore_24";
+				case "longinus_glaive", "umbral_glaive" -> "item/base/glaive_32";
+				case "rank_breaker", "sundered_sky" -> "item/base/spear_32";
+				case "black_cleaver", "ravenous_hydra" -> "item/base/double_axe_32";
+				case "curse_of_death", "phantom_dancer" -> "item/base/dagger_32";
+				case "death_sickle", "essence_reaver" -> "item/base/sickle_32";
+				case "gallant_rapier", "disciplined_rapier" -> "item/base/rapier_32";
+				case "night_harvester", "tiamat", "gnoll_cleaver", "hyoga_edge" -> "item/base/axe_1h_32";
+				default -> null;
+			};
 		}
 
 		private static boolean hasCustom3DModel(String itemPath) {

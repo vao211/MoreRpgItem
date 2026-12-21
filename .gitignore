@@ -18,6 +18,7 @@ GEMINI.md
 # Gradle wrapper JAR should NOT be ignored
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+example_asset/
 
 # ==========================================
 # Minecraft Runtime (Fabric Loom / Client Run)

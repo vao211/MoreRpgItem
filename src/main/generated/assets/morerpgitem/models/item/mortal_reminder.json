@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/crossbow",
+  "parent": "morerpgitem:item/base/crossbow_32",
   "overrides": [
     {
       "model": "morerpgitem:item/mortal_reminder_pulling_0",

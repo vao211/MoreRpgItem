@@ -1122,4 +1122,9 @@ public class TweaksConfig {
 	public double celestial_guard_shield_duration_seconds = 5.0;
 	public double celestial_guard_shield_cooldown_seconds = 10.0;
 	public double celestial_guard_shield_radius_blocks = 4.0;
+
+	/**
+	 * Horizontal angular spread in degrees for the two side projectiles fired by Harp Crossbows.
+	 */
+	public double harp_crossbow_spread_angle_degrees = 12.0;
 }

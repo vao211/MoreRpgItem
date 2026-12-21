@@ -19,6 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.spell_engine.internals.SpellTriggers;
 import net.spell_engine.internals.delivery.arrow.ArrowExtension;
+import vao.morerpgitem.MoreRpgItem;
 import vao.morerpgitem.effect.ModEffects;
 
 import java.util.function.Supplier;
@@ -31,7 +32,8 @@ public class ModHarpCrossbowItem extends ModRangedCrossbowItem {
 	public static final String INFERNO_HARP_CROSSBOW_PASSIVE_KEY = "item.morerpgitem.inferno_harp_crossbow.passive";
 	public static final String VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY = "item.morerpgitem.venominaga_harp_crossbow.passive";
 
-	private static final float[] SCATTER_OFFSETS = new float[]{-0.75F, 0.75F};
+	private static final double[] SCATTER_SIDES = new double[]{-1.0, 1.0};
+	private static final double LATERAL_SPAWN_OFFSET = 0.35;
 
 	public ModHarpCrossbowItem(
 			Settings settings,
@@ -71,27 +73,34 @@ public class ModHarpCrossbowItem extends ModRangedCrossbowItem {
 			return;
 		}
 
-		Vec3d look = shooter.getRotationVector();
-		Vec3d right = look.crossProduct(new Vec3d(0.0, 1.0, 0.0)).normalize();
+		Vec3d look = shooter.getRotationVector().normalize();
+		Vec3d right = look.crossProduct(new Vec3d(0.0, 1.0, 0.0));
 		if (right.lengthSquared() < 1.0E-6) {
 			right = new Vec3d(1.0, 0.0, 0.0);
+		} else {
+			right = right.normalize();
 		}
 
+		double spreadRadians = Math.toRadians(Math.clamp(MoreRpgItem.TWEAKS_CONFIG.value.harp_crossbow_spread_angle_degrees, 1.0, 45.0));
+		double cosSpread = Math.cos(spreadRadians);
+		double sinSpread = Math.sin(spreadRadians);
+
 		Vec3d eyePos = shooter.getEyePos();
-		for (float offset : SCATTER_OFFSETS) {
-			Vec3d spawnPos = eyePos.add(right.multiply(offset));
+		for (double side : SCATTER_SIDES) {
+			Vec3d spawnPos = eyePos.add(right.multiply(side * LATERAL_SPAWN_OFFSET));
+			Vec3d shotDir = look.multiply(cosSpread).add(right.multiply(side * sinSpread)).normalize();
 			if (isFirework) {
 				FireworkRocketEntity rocket = new FireworkRocketEntity(
 						world, fireworkStack.copy(), shooter, spawnPos.x, spawnPos.y, spawnPos.z, true
 				);
-				rocket.setVelocity(look.x * speed, look.y * speed, look.z * speed);
+				rocket.setVelocity(shotDir.x * speed, shotDir.y * speed, shotDir.z * speed);
 				world.spawnEntity(rocket);
 			} else {
 				ArrowEntity arrow = new ArrowEntity(
 						world, spawnPos.x, spawnPos.y, spawnPos.z, Items.ARROW.getDefaultStack(), stack
 				);
 				arrow.setOwner(shooter);
-				arrow.setVelocity(look.x * speed, look.y * speed, look.z * speed);
+				arrow.setVelocity(shotDir.x, shotDir.y, shotDir.z, speed, divergence);
 				arrow.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
 				world.spawnEntity(arrow);
 				if (shooter instanceof PlayerEntity player) {
