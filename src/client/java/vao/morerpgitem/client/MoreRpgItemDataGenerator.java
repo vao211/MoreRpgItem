@@ -625,11 +625,11 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			);
 			builder.add(
 					vao.morerpgitem.item.ModHarpCrossbowItem.INFERNO_HARP_CROSSBOW_PASSIVE_KEY,
-					"Passive: Fires a 3-bolt scatter volley. Each empowered shot grants +10% Spell Haste, +10% Spell Power, and +(Arcane Power / 100) Attack Speed to allies within 4x4, and marks targets to take +15% Ranged & Spell damage for 10s (20s cooldown when triggered)."
+					"Passive: Fires a 5-bolt converging volley. Each empowered shot grants +10% Spell Haste, +10% Spell Power, and +(Arcane Power / 100) Attack Speed to allies within 4x4, and marks targets to take +15% Ranged & Spell damage for 10s (20s cooldown when triggered)."
 			);
 			builder.add(
 					vao.morerpgitem.item.ModHarpCrossbowItem.VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY,
-					"Passive: Fires a 3-bolt scatter volley. On hit, inflicts Poison IV and Armor Shred, grants +15% healing effectiveness for 10s, and heals allies within 4x4 for 20% Healing Power (20s cooldown when triggered)."
+					"Passive: Fires a 5-bolt converging volley. On hit, inflicts Poison IV and Armor Shred, grants +15% healing effectiveness for 10s, and heals allies within 4x4 for 20% Healing Power (20s cooldown when triggered)."
 			);
 			builder.add(
 					vao.morerpgitem.item.ModStaffItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,
@@ -866,11 +866,11 @@ public class MoreRpgItemDataGenerator implements DataGeneratorEntrypoint {
 			);
 			builder.add(
 					vao.morerpgitem.item.ModHarpCrossbowItem.INFERNO_HARP_CROSSBOW_PASSIVE_KEY,
-					"Nội tại: Bắn tán xạ 3 tia. Mỗi lần bắn sẽ buff 10% Tốc Độ Thi Triển, 10% Sức Mạnh Phép Thuật, (Sức Mạnh Bí Thuật / 100) Tốc Đánh cho đồng minh quanh 4x4 và khiến mục tiêu nhận thêm 15% sát thương Tầm Xa và Phép Thuật trong 10 giây (20 giây hồi chiêu nếu kích hoạt được đòn bắn cường hóa)."
+					"Nội tại: Bắn 5 tia hội tụ về 1 điểm. Mỗi lần bắn sẽ buff 10% Tốc Độ Thi Triển, 10% Sức Mạnh Phép Thuật, (Sức Mạnh Bí Thuật / 100) Tốc Đánh cho đồng minh quanh 4x4 và khiến mục tiêu nhận thêm 15% sát thương Tầm Xa và Phép Thuật trong 10 giây (20 giây hồi chiêu nếu kích hoạt được đòn bắn cường hóa)."
 			);
 			builder.add(
 					vao.morerpgitem.item.ModHarpCrossbowItem.VENOMINAGA_HARP_CROSSBOW_PASSIVE_KEY,
-					"Nội tại: Bắn tán xạ 3 tia. Bắn trúng địch gây Độc IV và Phá Giáp, buff thêm 15% hiệu quả hồi máu trong 10 giây kèm hồi 20% Sức Mạnh Hồi Phục máu cho đồng minh quanh 4x4 (20 giây hồi nếu kích hoạt được đòn bắn cường hóa)."
+					"Nội tại: Bắn 5 tia hội tụ về 1 điểm. Bắn trúng địch gây Độc IV và Phá Giáp, buff thêm 15% hiệu quả hồi máu trong 10 giây kèm hồi 20% Sức Mạnh Hồi Phục máu cho đồng minh quanh 4x4 (20 giây hồi nếu kích hoạt được đòn bắn cường hóa)."
 			);
 			builder.add(
 					vao.morerpgitem.item.ModStaffItem.LYRE_OF_BURNING_SUN_PASSIVE_KEY,

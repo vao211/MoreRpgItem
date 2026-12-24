@@ -1124,7 +1124,12 @@ public class TweaksConfig {
 	public double celestial_guard_shield_radius_blocks = 4.0;
 
 	/**
-	 * Horizontal angular spread in degrees for the two side projectiles fired by Harp Crossbows.
+	 * Distance in blocks at which the 5 Harp Crossbow projectiles converge when aiming into open space.
 	 */
-	public double harp_crossbow_spread_angle_degrees = 12.0;
+	public double harp_crossbow_convergence_distance = 24.0;
+
+	/**
+	 * Lateral spacing in blocks between adjacent projectiles in the 5-bolt Harp Crossbow volley.
+	 */
+	public double harp_crossbow_side_spacing = 0.65;
 }
